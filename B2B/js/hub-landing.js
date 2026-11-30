@@ -86,7 +86,7 @@
     'Tem uma festa acontecendo.': 'There’s a party happening.', 'Faça parte dela.': 'Be part of it.',
     'Cadastre a sua empresa grátis e receba o primeiro pedido de orçamento.': 'Sign up your business for free and get your first quote request.',
     'Clientes, propostas, contratos e cobranças numa plataforma só, feita para quem faz os eventos acontecerem.': 'Clients, proposals, contracts and payments on one platform, built for the people who make events happen.',
-    'Cadastrar minha empresa': 'Sign up my business', 'Suporte': 'Support', 'Love para anfitriões': 'Love for hosts', 'Recebimentos via Pix': 'Fast payouts',
+    'Cadastrar minha empresa': 'Sign up my business', 'Cadastrar empresa': 'Sign up', 'Suporte': 'Support', 'Love para anfitriões': 'Love for hosts', 'Recebimentos via Pix': 'Fast payouts',
     '© 2026 Love Hub Ltda. Todos os direitos reservados.': '© 2026 Love Hub. All rights reserved.', 'Privacidade': 'Privacy', 'Termos e condições': 'Terms and conditions'
   };
   const dolar = s => s.replace(/R\$ ?(\d{1,3}(?:\.\d{3})*)(?:,(\d{2}))?/g, (_, a, b) => '$' + a.replace(/\./g, ',') + (b ? '.' + b : ''));

@@ -374,3 +374,22 @@ footer{padding-block:64px 36px}
 .pill,.m,.eye{border-color:transparent;background-color:rgba(24,59,84,.06)}
 .pill.ok{background:var(--okbg)}.pill.bl{background:var(--sky)}.m.on{background:var(--deep)}
 .send{border-color:transparent}
+
+/* Celular: rodapé curto. Sem as colunas de links e sem a frase do logo;
+   Cadastrar empresa e Entrar lado a lado; a linha legal em duas linhas.
+   A landing do Hub é sempre escura: botões nas cores escuras do Hub. */
+.frod-botoes{display:none}
+@media (max-width:768px){
+  footer{padding-block:32px 28px}
+  footer .fgrid{display:block}
+  footer .fgrid>div:not(:first-child),footer .fgrid>div:first-child>.p{display:none}
+  footer .frod-botoes{display:flex;gap:10px;margin-top:24px}
+  footer .frod-botoes a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;height:48px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s}
+  footer .frod-cad{background:#EAF1F8;color:#0C1824}
+  footer .frod-cad:hover{background:#FFFFFF}
+  footer .frod-ent{background:rgba(255,255,255,.08);color:#EAF1F8}
+  footer .frod-ent:hover{background:rgba(255,255,255,.13)}
+  footer .legal{display:block;margin-top:24px;padding-top:16px}
+  footer .legal>span{display:block}
+  footer .legal>span+span{margin-top:4px}
+}

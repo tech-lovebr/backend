@@ -646,3 +646,20 @@
   }
   #view-public-site#view-public-site .lv-hero .lv-glow { width: 380px; height: 380px !important; left: 50% !important; top: 210px !important; transition: none; }
 }
+
+/* Celular: rodapé mais curto. Sem os links (Convite digital, Presentes,
+   Central de ajuda, Entre em contato, Blog); Criar site grátis e Encontrar um
+   evento lado a lado; o idioma no fim da linha de Termos e Privacidade, à
+   direita (o script do rodapé move o seletor para lá). */
+@media (max-width: 768px) {
+  #view-public-site#view-public-site .lv-rod .lv-rod-linha:not(.lv-rod-meio) { display: none !important; }
+  #view-public-site#view-public-site .lv-rod .lv-rod-meio { margin-top: 0 !important; }
+  #view-public-site#view-public-site .lv-rod .lv-rod-botoes { flex-wrap: nowrap !important; gap: 10px !important; width: 100%; }
+  #view-public-site#view-public-site .lv-rod .lv-rod-botoes .lv-btn { flex: 1 1 0 !important; min-width: 0 !important; justify-content: center !important; height: 48px !important; padding: 0 10px !important; gap: 8px !important; font-size: 14px !important; white-space: nowrap !important; }
+  #view-public-site#view-public-site .lv-rod .lv-rod-botoes .lv-btn span { font-size: 14px !important; }
+  #view-public-site#view-public-site .lv-rod .lv-rod-botoes .lv-btn i,
+  #view-public-site#view-public-site .lv-rod .lv-rod-botoes .lv-lupa { display: none !important; }
+  #view-public-site#view-public-site .lv-rod .lv-rod-direita .lv-idioma { margin-left: auto !important; }
+  #view-public-site#view-public-site .lv-rod .lv-rod-direita .lv-idioma-btn { height: 22px; font-size: 13.5px !important; color: var(--soft) !important; }
+  #view-public-site#view-public-site .lv-rod .lv-rod-direita .lv-idioma-menu { left: auto !important; right: 0 !important; }
+}

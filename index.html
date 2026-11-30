@@ -140,7 +140,7 @@
   <link rel="stylesheet" href="css/styles.css?v=20261123_notif2">
   <link rel="stylesheet" href="css/landing.css?v=20261103_landing22">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..600,0..100,0..1;1,9..144,100..600,0..100,0..1&family=Nothing+You+Could+Do&display=swap">
-  <link rel="stylesheet" href="css/landing-nova.css?v=20261128_ceu">
+  <link rel="stylesheet" href="css/landing-nova.css?v=20261130_rodape">
   <link rel="stylesheet" href="css/login-novo.css?v=20261128_resp">
 </head>
 <body class="relative min-h-screen text-slate-900 bg-white antialiased">
@@ -489,6 +489,16 @@
       btn.addEventListener('click', function (e) { e.stopPropagation(); var abrir = menu.hidden; menu.hidden = !abrir; btn.setAttribute('aria-expanded', String(abrir)); });
       document.addEventListener('click', function (e) { if (!raiz.contains(e.target)) fechar(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fechar(); });
+      // Celular: o idioma vai para o fim da linha de Termos e Privacidade, à direita.
+      var casaOriginal = raiz.parentNode, direita = document.querySelector('#public-landing-footer .lv-rod-direita');
+      var celular = window.matchMedia('(max-width: 768px)');
+      function posicionar() {
+        if (!direita) return;
+        if (celular.matches) { if (raiz.parentNode !== direita) direita.appendChild(raiz); }
+        else if (raiz.parentNode !== casaOriginal) casaOriginal.appendChild(raiz);
+      }
+      posicionar();
+      if (celular.addEventListener) celular.addEventListener('change', posicionar); else if (celular.addListener) celular.addListener(posicionar);
     })();
   </script>
 </footer>

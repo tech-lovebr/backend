@@ -4880,3 +4880,8 @@ body[data-theme="dark"] .rede-icone { background: transparent; border-color: rgb
 .gateways-corpo { display: grid; gap: 24px; }
 .gateways-bloco .table-wrap + .table-wrap { border-top: 1px solid var(--divisor-suave, #F4F4F5); }
 .gateways-nota { margin: 0; padding: .875rem 1.25rem; font-size: .8125rem; line-height: 1.6; color: var(--text-muted); }
+
+/* Selo da conta: Google Check e E-mail Check no mesmo verde; só o
+   Não verificado fica cinza. */
+.selo-verificado.selo-google { background: var(--success-bg, #e7f6ec); color: var(--success, #1b7f4b); }
+.selo-verificado.selo-pendente { background: #F4F4F5; color: #71717A; }

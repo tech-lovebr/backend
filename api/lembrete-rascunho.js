@@ -7,10 +7,22 @@
 // recebe até dois e-mails: 1 dia e 3 dias depois do cadastro. Para quando o
 // evento é publicado ou quando a pessoa se descadastra. Cada envio fica em
 // email_envios (template "Lembrete rascunho 1d" / "3d"), então nunca repete.
+//
+// O texto é editável no Admin › E-mails › Templates (linha de email_templates
+// com o nome MODELO, criada pela migration 136). Variáveis: {{nome}} (primeiro
+// nome) e {{link}} (plataforma para quem tem rascunho, /novo-evento para quem
+// ainda não criou). Sem a linha, usa o texto PADRAO abaixo.
 
 const { enviarEmail, supabaseAdmin } = require("./_ses");
-const { emailLove, escapar } = require("./_email-love");
+const { lerLayout, layoutLove, limparHtml, escaparTexto } = require("./_email-layout");
 const { estaDescadastrado, linkDescadastro, comRodapeDeDescadastro } = require("./_descadastro");
+
+const MODELO = "Lembrete: finalize o seu evento";
+// Mesmo texto da migration 136 (semente do template no banco).
+const PADRAO = {
+  assunto: "{{nome}}, finalize o seu evento",
+  html: "<p>Olá, {{nome}}!</p><p>O seu evento na Love ainda não foi publicado. Falta pouco: escolha o modelo do convite, coloque a data e o local e publique.</p><p>Depois é só enviar para os convidados e acompanhar as confirmações e os presentes.</p><p><a href=\"{{link}}\"><strong>Finalizar meu evento</strong></a></p><p>Se você já publicou o seu evento, pode ignorar este e-mail.</p>",
+};
 
 const DIA = 24 * 60 * 60 * 1000;
 // Cada etapa pega quem fez N dias de conta nas últimas 48h (folga se o cron falhar um dia).
@@ -24,28 +36,36 @@ function primeiroNome(c) {
   return String(c.first_name || c.full_name || "").trim().split(/\s+/)[0] || "";
 }
 
-function montarEmail(c, temRascunho) {
+/** Troca {{nome}} e {{link}}; sem nome, some junto com a vírgula/espaço ao redor ("Olá!", "Finalize o seu evento"). */
+function preencher(texto, nome, link, html) {
+  let s = String(texto || "");
+  if (!nome) {
+    s = s.replace(/,\s*\{\{\s*nome\s*\}\}/gi, "").replace(/\{\{\s*nome\s*\}\}\s*,\s*/gi, "").replace(/\{\{\s*nome\s*\}\}/gi, "");
+    s = s.replace(/^\s*([a-zà-ú])/i, (_, l) => l.toUpperCase()).replace(/(<p>\s*)([a-zà-ú])/gi, (_, p, l) => p + l.toUpperCase());
+  }
+  return s.replace(/\{\{\s*nome\s*\}\}/gi, html ? escaparTexto(nome) : nome).replace(/\{\{\s*link\s*\}\}/gi, link);
+}
+
+async function lerModelo(db) {
+  try {
+    const { data } = await db.from("email_templates").select("assunto, html").eq("nome", MODELO).limit(1).maybeSingle();
+    if (data && data.assunto && data.html) return data;
+  } catch (_) { /* segue com o padrão */ }
+  return PADRAO;
+}
+
+function montarEmail(c, temRascunho, modelo = PADRAO, layout) {
   const nome = primeiroNome(c);
-  const html = emailLove({
-    preview: "Falta pouco para o site do seu evento ficar pronto.",
-    titulo: "Finalize o seu evento",
-    corpo: `
-      <p style="margin:0 0 14px;">${nome ? `Olá, ${escapar(nome)}!` : "Olá!"}</p>
-      <p style="margin:0 0 14px;">${temRascunho
-        ? "Você começou a criar o seu evento na Love, mas ele ainda não foi publicado."
-        : "Sua conta na Love está pronta, mas o seu evento ainda não foi criado."}</p>
-      <p style="margin:0;">Leva poucos minutos: escolha o modelo do convite, coloque a data e o local e publique. Depois é só enviar para os convidados e acompanhar as confirmações e os presentes.</p>`,
-    botao: { texto: "Finalizar meu evento", link: temRascunho ? "https://love.com.br/" : "https://love.com.br/novo-evento" },
-    nota: "Se você já publicou o seu evento, pode ignorar este e-mail.",
-  });
+  const link = temRascunho ? "https://love.com.br/" : "https://love.com.br/novo-evento";
   return {
-    assunto: nome ? `${nome}, finalize o seu evento` : "Finalize o seu evento",
-    html: comRodapeDeDescadastro(html, linkDescadastro(c.email)),
+    assunto: preencher(modelo.assunto, nome, link, false),
+    html: comRodapeDeDescadastro(layoutLove(limparHtml(preencher(modelo.html, nome, link, true)), layout), linkDescadastro(c.email)),
   };
 }
 
 async function rodar(db, agora = Date.now()) {
   const resumo = { enviados: 0, pulados: 0, falhas: 0 };
+  const [modelo, layout] = await Promise.all([lerModelo(db), lerLayout()]);
   for (const etapa of ETAPAS) {
     const ate = new Date(agora - etapa.dias * DIA).toISOString();
     const desde = new Date(agora - (etapa.dias + 2) * DIA).toISOString();
@@ -68,7 +88,7 @@ async function rodar(db, agora = Date.now()) {
 
       if (await estaDescadastrado(db, c.email)) { resumo.pulados++; continue; }
 
-      const { assunto, html } = montarEmail(c, (eventos || []).length > 0);
+      const { assunto, html } = montarEmail(c, (eventos || []).length > 0, modelo, layout);
       const r = await enviarEmail({ para: c.email, assunto, html, template: etapa.template, categoria: "Marketing" });
       if (r && r.ok) resumo.enviados++; else resumo.falhas++;
     }
@@ -93,3 +113,4 @@ module.exports = async (req, res) => {
 
 module.exports.rodar = rodar;
 module.exports.montarEmail = montarEmail;
+module.exports.preencher = preencher;

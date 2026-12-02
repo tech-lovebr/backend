@@ -21,6 +21,17 @@ const FALHAS = ['bounce', 'denuncia', 'rejeitado', 'falhou'];
 const CATEGORIAS_EMAIL = ['Comunicados', 'Novidades', 'Marketing', 'Sistema', 'Atendimento', 'Autenticação', 'Segurança e senha'];
 const CORES_EMAIL = { disparados: '#E4E4E7', entregues: '#1baf7a', bounces: '#eb6834' };
 
+// Templates que o sistema envia sozinho (o servidor acha a linha pelo nome:
+// não dá para renomear nem remover). Variáveis trocadas no envio.
+const AUTOMATICOS = {
+  'Lembrete: finalize o seu evento': {
+    quando: 'Enviado sozinho 1 dia e 3 dias depois do cadastro para quem ainda não publicou o evento.',
+    exemplo: { nome: 'Maria', link: 'https://love.com.br/' }
+  }
+};
+const trocarVariaveis = (texto, ex) => String(texto || '')
+  .replace(/\{\{\s*nome\s*\}\}/gi, ex.nome).replace(/\{\{\s*link\s*\}\}/gi, ex.link);
+
 let DIAS = 7;
 let ENVIOS = [];
 let TEMPLATES = [];
@@ -455,12 +466,13 @@ function telaComPrevia(campos, acoes) {
     </section>`;
 }
 
-function ligarPrevia(editor, assunto) {
+function ligarPrevia(editor, assunto, exemplo) {
   const iframe = document.getElementById('previa-visao');
+  const troca = v => exemplo ? trocarVariaveis(v, exemplo) : v;
   const atualizar = () => {
     const titulo = assunto.value.trim()
-      ? `<p style="margin:0 0 16px;font-size:12px;color:#94a3b8;">Assunto: ${escapeHtml(assunto.value.trim())}</p>` : '';
-    iframe.srcdoc = montarLayoutEmail(titulo + (editor.html() || '<p style="color:#94a3b8">O texto aparece aqui.</p>'), LAYOUT);
+      ? `<p style="margin:0 0 16px;font-size:12px;color:#94a3b8;">Assunto: ${escapeHtml(troca(assunto.value.trim()))}</p>` : '';
+    iframe.srcdoc = montarLayoutEmail(titulo + (troca(editor.html()) || '<p style="color:#94a3b8">O texto aparece aqui.</p>'), LAYOUT);
   };
   let espera = null;
   const agendar = () => { clearTimeout(espera); espera = setTimeout(atualizar, 200); };
@@ -569,7 +581,7 @@ function renderTemplates() {
   }
   tbody.innerHTML = lista.map(t => `
     <tr data-template="${t.id}">
-      <td class="cell-strong">${escapeHtml(t.nome)}</td>
+      <td class="cell-strong">${escapeHtml(t.nome)}${AUTOMATICOS[t.nome] ? `<span class="cell-sub">Automático</span>` : ''}</td>
       <td>${escapeHtml(t.assunto)}</td>
       <td>${badge(t.categoria || 'Comunicados')}</td>
       <td class="cell-muted">${escapeHtml(formatDateTime(t.updated_at))}</td>
@@ -581,13 +593,16 @@ function renderTemplates() {
 
 function abrirTemplate(item) {
   const editando = Boolean(item);
+  const auto = editando ? AUTOMATICOS[item.nome] : null;
 
   abrirVisao(editando ? 'Editar template' : 'Novo template', telaComPrevia(`
-    <p class="field-hint" style="margin:0 0 1rem">Um template guarda o assunto e o texto de um e-mail que se repete. Em <strong>Escrever e-mail</strong>, escolha o template e ele preenche tudo.</p>
+    ${auto
+      ? `<p class="field-hint" style="margin:0 0 1rem">${escapeHtml(auto.quando)} Use <strong>{{nome}}</strong> para o primeiro nome e <strong>{{link}}</strong> no link do botão (leva para o evento ou para criar um). O link de descadastro entra sozinho no fim.</p>`
+      : '<p class="field-hint" style="margin:0 0 1rem">Um template guarda o assunto e o texto de um e-mail que se repete. Em <strong>Escrever e-mail</strong>, escolha o template e ele preenche tudo.</p>'}
     <div class="field-row">
       <label class="field">
         <span class="field-label">Nome</span>
-        <input class="field-input" name="nome" type="text" placeholder="Ex.: Novidades do mês" value="${escapeHtml(item?.nome || '')}">
+        <input class="field-input" name="nome" type="text" placeholder="Ex.: Novidades do mês" value="${escapeHtml(item?.nome || '')}"${auto ? ' readonly' : ''}>
       </label>
       <label class="field">
         <span class="field-label">Categoria</span>
@@ -602,8 +617,8 @@ function abrirTemplate(item) {
       <span class="field-label">Mensagem</span>
       <div id="editor-template"></div>
     </div>`,
-  `${editando ? '<button type="button" class="btn btn-ghost" id="btn-remover-template" style="margin-right:auto">Remover</button>' : ''}
-   ${editando ? '<button type="button" class="btn btn-ghost" id="btn-usar-template">Usar no envio</button>' : ''}
+  `${editando && !auto ? '<button type="button" class="btn btn-ghost" id="btn-remover-template" style="margin-right:auto">Remover</button>' : ''}
+   ${editando && !auto ? '<button type="button" class="btn btn-ghost" id="btn-usar-template">Usar no envio</button>' : ''}
    <button type="button" class="btn-texto" id="btn-cancelar">Cancelar</button>
    <button type="button" class="btn btn-primary" id="btn-salvar">Salvar</button>`));
 
@@ -611,7 +626,7 @@ function abrirTemplate(item) {
   let atualizar = () => {};
   const editor = EditorRico.montar(document.getElementById('editor-template'), { placeholder: 'Escreva o modelo.', tabela: false, aoMudar: () => atualizar() });
   editor.definir(item?.html || '');
-  atualizar = ligarPrevia(editor, form.assunto);
+  atualizar = ligarPrevia(editor, form.assunto, auto?.exemplo);
 
   document.getElementById('btn-cancelar').addEventListener('click', fecharVisao);
   document.getElementById('btn-usar-template')?.addEventListener('click', () => abrirEscrever(item));

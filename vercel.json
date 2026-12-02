@@ -3,6 +3,7 @@
   "buildCommand": null,
   "installCommand": null,
   "outputDirectory": ".",
+  "crons": [{ "path": "/api/lembrete-rascunho", "schedule": "0 13 * * *" }],
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/cadastro.html", "destination": "/cadastro", "permanent": true },

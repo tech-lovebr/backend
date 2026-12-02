@@ -24,16 +24,17 @@ const PROVEDORES = {
   desconhecido: 'Não informado'
 };
 
-/* Selo ao lado do e-mail: quem entrou pelo Google não confirma e-mail com
-   a Love (o Google já garante o endereço), então mostra "Login Google".
-   "Verificado" só para quem se cadastrou com e-mail e clicou no link de
-   confirmação; sem isso, "Não verificado". */
+/* Selo ao lado do e-mail, de como o endereço foi verificado: "Google Check"
+   quando a conta foi criada pelo Google (o Google garante o e-mail na hora);
+   "E-mail Check" quando a pessoa se cadastrou com e-mail e clicou no link de
+   confirmação; sem isso, "Não verificado". Vem do provedor e da confirmação
+   guardados em auth.users, então vale também para as contas antigas. */
 function seloDaConta(c) {
-  if (c.provedor === 'google') return '<span class="selo-verificado selo-google">Login Google</span>';
-  if (c.provedor === 'apple') return '<span class="selo-verificado selo-google">Login Apple</span>';
+  if (c.provedor === 'google') return '<span class="selo-verificado selo-google">Google Check</span>';
+  if (c.provedor === 'apple') return '<span class="selo-verificado selo-google">Apple Check</span>';
   if (c.provedor === 'desconhecido' || c.email_confirmado == null) return '';
   return c.email_confirmado
-    ? '<span class="selo-verificado">Verificado</span>'
+    ? '<span class="selo-verificado">E-mail Check</span>'
     : '<span class="selo-verificado selo-pendente">Não verificado</span>';
 }
 

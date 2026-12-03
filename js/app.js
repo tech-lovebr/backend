@@ -2,7 +2,7 @@
 function tituloDaLove() {
   return document.documentElement.classList.contains('love-en-domain')
     ? 'Love: Free Wedding & Event Websites, Registry & Planning'
-    : 'Love: Crie seu Site Grátis, Lista de Convidados & Presentes';
+    : 'Crie seu Site de Casamento e Convite Digital Grátis | Love';
 }
 
 /**

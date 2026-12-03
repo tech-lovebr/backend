@@ -2346,5 +2346,6 @@ Object.assign(window.LOVE_PLATAFORMA_EN, {
 "Sem contratos ativos":"No active contracts",
 "No momento você não possui contratos ativos. Encontre um novo fornecedor.":"You have no active contracts right now. Find a new vendor.",
 "Criar nova Solicitação":"Create new request",
-"Encontre o fornecedor ideal para o seu evento":"Find the ideal vendor for your event"
+"Encontre o fornecedor ideal para o seu evento":"Find the ideal vendor for your event",
+"Crie seu Site de Casamento e Convite Digital Grátis | Love":"Create Your Free Wedding Website & Digital Invitation | Love"
 });

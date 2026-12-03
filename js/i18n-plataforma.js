@@ -42,7 +42,7 @@
 
   document.documentElement.lang = 'en';
   var script = document.createElement('script');
-  script.src = 'js/i18n-plataforma-en.js?v=20261123_en27';
+  script.src = 'js/i18n-plataforma-en.js?v=20261203_en28';
   script.onload = iniciar;
   (document.head || document.documentElement).appendChild(script);
 

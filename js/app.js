@@ -4121,6 +4121,8 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/^-|-$/g, '');
   }
 
+  // Páginas de assunto (SEO) em love.com.br/<nome>: nenhum evento pode usar esses links.
+  const PAGINAS_DE_ASSUNTO = ['convite-digital', 'site-de-casamento'];
   function validateSlugAvailability(slug, currentEventId) {
     const statusBadge = document.getElementById('editor-url-status-badge');
     const helperText = document.getElementById('editor-url-helper-text');
@@ -4157,7 +4159,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Inclui as rotas do próprio site: love.com.br/<slug> abre o convite, então
     // um evento não pode ter o mesmo nome de uma página da plataforma.
     const reservedSlugs = ['admin', 'login', 'register', 'dashboard', 'api', 'help', 'suporte', 'termos', 'privacidade', 'app', 'beatriz', 'lucas', 'casamento', 'evento',
-      'cadastro', 'sign-up', 'resetar-senha', 'convite-preview', 'privacidade', 'politica-de-privacidade', 'personalizar', 'presentes', 'convidados', 'carteira', 'fornecedores', 'notificacoes', 'duvidas', 'central-de-ajuda', 'configuracoes', 'organizador', 'blog', 'assets', 'css', 'js', 'lib', 'encontrar-evento', 'novo-evento', 'login'];
+      'cadastro', 'sign-up', 'resetar-senha', 'convite-preview', 'privacidade', 'politica-de-privacidade', 'personalizar', 'presentes', 'convidados', 'carteira', 'fornecedores', 'notificacoes', 'duvidas', 'central-de-ajuda', 'configuracoes', 'organizador', 'blog', 'assets', 'css', 'js', 'lib', 'encontrar-evento', 'novo-evento', 'login', ...PAGINAS_DE_ASSUNTO];
     const existsInOtherEvents = state.events.some(ev => ev.id !== currentEventId && ev.slug === cleaned);
     const isReserved = reservedSlugs.includes(cleaned);
 
@@ -19224,7 +19226,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     slugCheckTimer = setTimeout(async () => {
-      const { data: disponivel, error } = await supabaseClient.rpc('verificar_slug_disponivel', { p_slug: valor });
+      const resposta = PAGINAS_DE_ASSUNTO.includes(valor) ? { data: false, error: null } : await supabaseClient.rpc('verificar_slug_disponivel', { p_slug: valor });
+      const { data: disponivel, error } = resposta;
       if (error) {
         pageNewSlugStatus.classList.add('hidden');
         return;

@@ -13,6 +13,8 @@
     { "source": "/convite-preview.html", "destination": "/convite-preview", "permanent": true },
     { "source": "/organizador.html", "destination": "/organizador", "permanent": true },
     { "source": "/encontrar-evento.html", "destination": "/encontrar-evento", "permanent": true },
+    { "source": "/convite-digital.html", "destination": "/convite-digital", "permanent": true },
+    { "source": "/site-de-casamento.html", "destination": "/site-de-casamento", "permanent": true },
     { "source": "/duvidas", "destination": "/central-de-ajuda", "permanent": true },
     { "source": "/politica-de-privacidade", "destination": "/privacidade", "permanent": true }
   ],
@@ -23,6 +25,8 @@
     { "source": "/convite-preview", "destination": "/convite-preview.html" },
     { "source": "/organizador", "destination": "/organizador.html" },
     { "source": "/encontrar-evento", "destination": "/encontrar-evento.html" },
+    { "source": "/convite-digital", "destination": "/convite-digital.html" },
+    { "source": "/site-de-casamento", "destination": "/site-de-casamento.html" },
     { "source": "/login", "destination": "/" },
     { "source": "/novo-evento", "destination": "/" },
     { "source": "/termos", "destination": "/api/documento-legal?slug=termos" },

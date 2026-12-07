@@ -115,6 +115,12 @@ const idDoCusto = l => (l.manual ? `manual:${l.id}` : `integracao:${l.fonte || l
 const valorNoPeriodo = l => NO_PERIODO[idDoCusto(l)]?.valor || 0;
 const originalNoPeriodo = l => NO_PERIODO[idDoCusto(l)]?.original || 0;
 
+/* Só o que foi cobrado no período escolhido: um pagamento único de outubro
+   não aparece quando o filtro é novembro. Ficam as integrações sem custo
+   nenhum (plano grátis) e as com erro, para o problema continuar à vista. */
+const cobradoEmOutroMes = l => l.status === 'ativo' && !originalNoPeriodo(l)
+  && (l.manual || Object.values(l.meses || {}).some(v => Number(v) > 0));
+
 /* ------------------------------------------------------------ Dados */
 
 async function carregar(forcar = false) {
@@ -568,7 +574,7 @@ function cartaoDoPeriodo(l, { titulo = nomeDoCusto(l) } = {}) {
 }
 
 function abrirCategoria(categoria, linhas) {
-  const itens = linhas.filter(l => l.categoria === categoria);
+  const itens = linhas.filter(l => l.categoria === categoria && !cobradoEmOutroMes(l));
   abrirPainelDeDetalhe(categoria || 'Sem categoria');
 
   const cartoes = itens.map(l => cartaoDoPeriodo(l));
@@ -585,7 +591,7 @@ function abrirCategoria(categoria, linhas) {
 
 function porCategoria(linhas) {
   const mapa = new Map();
-  linhas.forEach(l => {
+  linhas.filter(l => !cobradoEmOutroMes(l)).forEach(l => {
     const v = valorNoPeriodo(l);
     if (!mapa.has(l.categoria)) mapa.set(l.categoria, { categoria: l.categoria, total: 0, itens: 0 });
     const c = mapa.get(l.categoria);
@@ -727,9 +733,11 @@ function renderTabela() {
   }
 
   thead.innerHTML = '<tr><th>Data da cobrança</th><th>Nome</th><th>Tipo</th><th>Valor</th><th>Moeda</th><th>Categoria</th></tr>';
-  const lista = linhas.filter(l => casa(l.nome) || casa(l.categoria) || casa(TIPO[l.tipo]));
+  const lista = linhas
+    .filter(l => !cobradoEmOutroMes(l))
+    .filter(l => casa(l.nome) || casa(l.categoria) || casa(TIPO[l.tipo]));
   if (!lista.length) {
-    return renderEmpty(tbody, 6, 'Nenhum custo', termo ? 'Nada encontrado para essa busca.' : 'Adicione o primeiro custo manual.');
+    return renderEmpty(tbody, 6, 'Nenhum custo', termo ? 'Nada encontrado para essa busca.' : `Nenhum custo cobrado ${noPeriodoTexto()}.`);
   }
 
   tbody.innerHTML = lista.map((l, i) => {

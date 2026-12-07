@@ -8,7 +8,10 @@
 
   let pendentes = 0;
   let mostrado = false;
-  const IGNORAR = /googletagmanager|google-analytics|analytics\.google/;
+  // Só os dados do banco seguram a tela. As APIs da Love (AWS, Asaas, Vercel)
+  // e a cotação do dólar podem levar segundos: cada quadro mostra o próprio
+  // "carregando" e se completa sozinho, sem esconder a página inteira.
+  const IGNORAR = /googletagmanager|google-analytics|analytics\.google|love\.com\.br\/api\/|awesomeapi/;
 
   const fetchOriginal = window.fetch.bind(window);
   window.fetch = function (entrada, opcoes) {
@@ -41,7 +44,7 @@
     } else {
       quietoDesde = 0;
     }
-    if (Date.now() - inicio > 12000) return mostrar(); // nunca prende a tela
+    if (Date.now() - inicio > 5000) return mostrar(); // nunca prende a tela
     setTimeout(conferir, 50);
   }
   conferir();

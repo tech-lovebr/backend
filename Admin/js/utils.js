@@ -609,9 +609,11 @@ async function buscarCustosDaApi({ forcar = false } = {}) {
     });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const dados = await r.json();
-    if (!(dados.itens || []).some(i => i.status === 'erro')) {
-      try { localStorage.setItem(CHAVE_CUSTOS_API, JSON.stringify({ em: Date.now(), dados })); } catch { /* sem armazenamento */ }
-    }
+    // Guarda sempre, mesmo com alguma integração com erro: senão a tela
+    // esperaria a API (lenta) em toda abertura. Com erro, nasce "velho" e a
+    // próxima abertura já tenta de novo por trás, sem segurar a página.
+    const comErro = (dados.itens || []).some(i => i.status === 'erro');
+    try { localStorage.setItem(CHAVE_CUSTOS_API, JSON.stringify({ em: comErro ? Date.now() - CUSTOS_FRESCO_MS - 1 : Date.now(), dados })); } catch { /* sem armazenamento */ }
     return dados;
   };
 

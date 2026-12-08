@@ -663,3 +663,10 @@
   #view-public-site#view-public-site .lv-rod .lv-rod-direita .lv-idioma-btn { height: 22px; font-size: 13.5px !important; color: var(--soft) !important; }
   #view-public-site#view-public-site .lv-rod .lv-rod-direita .lv-idioma-menu { left: auto !important; right: 0 !important; }
 }
+
+/* Desktop: Criar meu site grátis e Encontrar um evento maiores no topo,
+   ocupando melhor a largura do texto de cima. */
+@media (min-width: 769px) and (min-height: 501px), (min-width: 769px) and (hover: hover) {
+  #view-public-site#view-public-site .lv-ctas { gap: 14px !important; }
+  #view-public-site#view-public-site .lv-ctas > .lv-btn { height: 60px !important; min-width: 280px; padding: 0 34px !important; font-size: 17px !important; justify-content: center; }
+}

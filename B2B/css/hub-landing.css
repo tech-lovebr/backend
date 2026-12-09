@@ -393,3 +393,9 @@ footer{padding-block:64px 36px}
   footer .legal>span{display:block}
   footer .legal>span+span{margin-top:4px}
 }
+
+/* Desktop: botões do topo maiores, ocupando melhor a largura do texto de cima (igual à landing da Love). */
+@media (min-width: 769px) and (min-height: 501px), (min-width: 769px) and (hover: hover) {
+  .hero .ctas { gap: 14px; }
+  .hero .ctas > .btn { height: 60px; min-width: 280px; padding: 0 34px; font-size: 17px; justify-content: center; }
+}

@@ -1019,6 +1019,17 @@ body.auth-completar #view-login#view-login #signup-titulo { white-space: nowrap;
         if (veioDeLanding) localStorage.setItem('b2b-primeiro-produto', '1');
         else localStorage.setItem('b2b-onboarding-pending', '1');
       } catch (e) { /* sem armazenamento */ }
+      // Captura da landing (/api/lp-cadastro): liga a linha de cadastros_landing
+      // a esta conta e completa responsável e celular, se estiverem vazios.
+      if (veioDeLanding && session) {
+        let captura = null;
+        try { captura = JSON.parse(localStorage.getItem('b2b-lp-cadastro') || 'null'); } catch (e) { /* sem armazenamento */ }
+        if (captura && captura.id) {
+          try {
+            await fetch('/api/lp-cadastro', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ acao: 'vincular', id: captura.id }) });
+          } catch (e) { /* segue sem ligar; o Admin ainda liga pelo e-mail */ }
+        }
+      }
       window.location.replace(veioDeLanding ? 'produtos?add=1' : 'dashboard');
     }
 

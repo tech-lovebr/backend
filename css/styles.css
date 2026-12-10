@@ -18308,3 +18308,22 @@ html body #tab-faq button.faq-pergunta:not(#love-faq-a):not(#love-faq-b):not(#lo
   html body #tab-notifications #notifications-list-container:not(#love-c-a):not(#love-c-b):not(#love-c-c):not(#love-c-d):not(#love-c-e):not(#love-c-f):not(#love-c-g):not(#love-c-h) { width: 100%; max-width: 768px !important; margin-left: auto !important; margin-right: auto !important; }
   html body #tab-notifications > .builder-toolbar:not(#love-c-a):not(#love-c-b):not(#love-c-c):not(#love-c-d):not(#love-c-e):not(#love-c-f):not(#love-c-g):not(#love-c-h) { box-sizing: border-box; width: 100%; max-width: 832px !important; margin-left: auto !important; margin-right: auto !important; padding-left: 32px !important; padding-right: 32px !important; }
 }
+
+/* QA 2026-12-10 — Desktop, Nova solicitação: a lista aberta de "Quais
+   serviços você precisa?" (e a de Categoria) entra no fluxo da página em vez
+   de flutuar. Assim a página cresce junto, o rodapé continua grudado no fim e
+   não passa mais por cima da lista (o desfoque do rodapé o punha na frente). */
+@media (min-width: 769px) and (min-height: 501px), (min-width: 769px) and (hover: hover) {
+  html body #rfp-editor .rfp-cat-select.is-open .rfp-cat-painel:not(#love-h-a):not(#love-h-b) { position: static; margin-top: 6px; }
+}
+
+/* QA 2026-12-10 — Desktop, Notificações: o cabeçalho ocupa 100% da largura,
+   com o título à esquerda, igual a Privacidade e Termos (a lista continua
+   centralizada, como já estava). */
+@media (min-width: 769px) and (min-height: 501px), (min-width: 769px) and (hover: hover) {
+  html body #tab-notifications > .builder-toolbar:not(#love-c-a):not(#love-c-b):not(#love-c-c):not(#love-c-d):not(#love-c-e):not(#love-c-f):not(#love-c-g):not(#love-c-h):not(#love-c-i) { max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 32px !important; padding-right: 32px !important; }
+}
+
+/* QA 2026-12-10 — Carteira, Extrato completo: a coluna Valor sai da borda
+   (32px à direita) e ganha largura mínima, para o valor caber inteiro. */
+html body #carteira-raiz .cart-lista table :is(th, td).cart-num:last-child:not(#love-h-a):not(#love-h-b):not(#love-h-c) { padding-right: 32px !important; min-width: 160px; }

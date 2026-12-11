@@ -1153,5 +1153,18 @@ body.auth-completar #view-login#view-login #signup-titulo { white-space: nowrap;
   <script>
     ligarRegrasDaSenha('signup-password', 'signup-regras');
   </script>
+  <script>
+    // Convite da Engine (Admin › Fornecedores › Engine): ?empresa=&email= já
+    // preenchem o cadastro. Só preenche, não envia nada.
+    (function () {
+      const q = new URLSearchParams(location.search);
+      const preencher = (id, valor) => {
+        const campo = document.getElementById(id);
+        if (campo && valor && !campo.value) campo.value = valor.slice(0, Number(campo.maxLength) > 0 ? campo.maxLength : 160);
+      };
+      preencher('signup-empresa', (q.get('empresa') || '').trim());
+      preencher('signup-email', (q.get('email') || '').trim());
+    })();
+  </script>
 </body>
 </html>

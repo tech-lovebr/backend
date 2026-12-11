@@ -25,8 +25,16 @@ const CORES_EMAIL = { disparados: '#E4E4E7', entregues: '#1baf7a', bounces: '#eb
 // não dá para renomear nem remover). Variáveis trocadas no envio.
 const AUTOMATICOS = {
   'Lembrete: finalize o seu evento': {
-    quando: 'Enviado sozinho 1 dia e 3 dias depois do cadastro para quem ainda não publicou o evento.',
+    quando: 'Enviado sozinho 1 dia e 3 dias depois do cadastro para quem ainda não publicou o evento. Use {{nome}} para o primeiro nome e {{link}} no link do botão (leva para o evento ou para criar um). O link de descadastro entra sozinho no fim.',
     exemplo: { nome: 'Maria', link: 'https://love.com.br/' }
+  },
+  'Prospecção: convite para fornecedor': {
+    quando: 'Enviado em Fornecedores › Engine, no botão de e-mail de cada lead. {{nome}} é o nome da empresa e {{link}} leva ao cadastro no Hub já preenchido. O link de descadastro entra sozinho no fim.',
+    exemplo: { nome: 'Buffet Alvorada', link: 'https://hub.love.com.br/signup' }
+  },
+  'Prospecção: mensagem do WhatsApp': {
+    quando: 'Texto que a Engine coloca no WhatsApp ao clicar no botão de WhatsApp do lead (sai como texto simples, sem formatação). {{nome}} é o nome da empresa e {{link}} o cadastro no Hub.',
+    exemplo: { nome: 'Buffet Alvorada', link: 'https://hub.love.com.br/signup' }
   }
 };
 const trocarVariaveis = (texto, ex) => String(texto || '')
@@ -597,7 +605,7 @@ function abrirTemplate(item) {
 
   abrirVisao(editando ? 'Editar template' : 'Novo template', telaComPrevia(`
     ${auto
-      ? `<p class="field-hint" style="margin:0 0 1rem">${escapeHtml(auto.quando)} Use <strong>{{nome}}</strong> para o primeiro nome e <strong>{{link}}</strong> no link do botão (leva para o evento ou para criar um). O link de descadastro entra sozinho no fim.</p>`
+      ? `<p class="field-hint" style="margin:0 0 1rem">${escapeHtml(auto.quando)}</p>`
       : '<p class="field-hint" style="margin:0 0 1rem">Um template guarda o assunto e o texto de um e-mail que se repete. Em <strong>Escrever e-mail</strong>, escolha o template e ele preenche tudo.</p>'}
     <div class="field-row">
       <label class="field">

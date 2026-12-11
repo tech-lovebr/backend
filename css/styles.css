@@ -18334,3 +18334,8 @@ html body #carteira-raiz .cart-lista table :is(th, td).cart-num:last-child:not(#
   html body #tab-notifications #notifications-list-container:not(#love-c-a):not(#love-c-b):not(#love-c-c):not(#love-c-d):not(#love-c-e):not(#love-c-f):not(#love-c-g):not(#love-c-h):not(#love-c-i) { display: flex; flex-direction: column; gap: 8px; }
   html body #tab-notifications #notifications-list-container.divide-y > :not([hidden]) ~ :not([hidden]):not(#love-c-a):not(#love-c-b) { border-top-width: 0 !important; }
 }
+
+/* Solicitações vazias: um "+" antes de "Criar nova Solicitação", para deixar
+   claro que a caixinha cria uma nova. */
+html body #rfp-empty-state .rfp-vazio-card strong.rfp-vazio-titulo:not(#love-h-a):not(#love-h-b):not(#love-h-c) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+html body #rfp-empty-state .rfp-vazio-mais:not(#love-h-a) { width: 18px; height: 18px; flex-shrink: 0; }

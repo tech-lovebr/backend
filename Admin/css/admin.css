@@ -4897,3 +4897,29 @@ body[data-theme="dark"] .rede-icone { background: transparent; border-color: rgb
 .engine-progresso::after { content: ""; position: absolute; inset: 0 auto 0 -40%; width: 40%; border-radius: 2px; background: var(--primary-color, #183b54); animation: engine-progresso 1.2s ease-in-out infinite; }
 @keyframes engine-progresso { to { left: 100%; } }
 #aba-leads > .kpi-grid { margin-bottom: 24px; }
+
+/* Detalhe do anfitrião: jornada na Love e e-mails recebidos. */
+.jornada-momento { margin: 0 0 .75rem; font-size: .875rem; font-weight: 500; color: #18181B; }
+.jornada { list-style: none; margin: 0; padding: 0; }
+.jornada-etapa { position: relative; display: flex; align-items: center; gap: .75rem; padding: .5rem 0; font-size: .8125rem; color: #A1A1AA; }
+.jornada-etapa:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: calc(50% + 7px); height: calc(100% - 14px); width: 1px; background: #E4E4E7; }
+.jornada-ponto { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: #E4E4E7; }
+.jornada-rotulo { flex: 1; min-width: 0; }
+.jornada-quando { font-size: 11px; font-weight: 500; color: #A1A1AA; white-space: nowrap; }
+.jornada-etapa.is-feito { color: #18181B; }
+.jornada-etapa.is-feito .jornada-ponto { background: var(--success, #1b7f4b); }
+.jornada-etapa.is-atual { color: #18181B; font-weight: 500; }
+.jornada-etapa.is-atual .jornada-ponto { background: var(--primary-color, #183b54); box-shadow: 0 0 0 3px rgba(24, 59, 84, .15); }
+.jornada-etapa.is-atual .jornada-quando { color: var(--primary-color, #183b54); }
+.jornada-aviso { margin: 0 0 .625rem; padding: .5rem .75rem; border-radius: 8px; background: var(--warning-bg, #fff6e5); color: var(--warning, #92400e); font-size: .8125rem; }
+.emails-conta { display: flex; flex-direction: column; }
+.email-conta { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; padding: .625rem 0; border-bottom: 1px solid var(--divisor-suave, rgba(0,0,0,.04)); font-size: .8125rem; }
+.email-conta:last-child { border-bottom: 0; }
+.email-conta-nome { color: #18181B; font-weight: 500; min-width: 0; }
+.email-conta-nome .cell-muted { display: block; font-weight: 400; font-size: .75rem; }
+.email-conta-quando { font-size: 11px; color: #71717A; white-space: nowrap; text-align: right; }
+.email-conta-quando.cell-muted { white-space: normal; max-width: 220px; }
+.email-conta .email-funil { grid-column: 1 / -1; }
+.email-funil { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.email-funil-passo { padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 500; background: #F4F4F5; color: #A1A1AA; }
+.email-funil-passo.is-feito { background: var(--success-bg, #e7f6ec); color: var(--success, #1b7f4b); }

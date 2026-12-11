@@ -18337,5 +18337,5 @@ html body #carteira-raiz .cart-lista table :is(th, td).cart-num:last-child:not(#
 
 /* Solicitações vazias: "Criar nova Solicitação" com cara de botão (primária,
    40px, cantos de 8px); a caixinha inteira continua clicável. */
-html body #rfp-empty-state .rfp-vazio-card strong.rfp-vazio-titulo:not(#love-h-a):not(#love-h-b):not(#love-h-c) { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px; margin: 4px 0 6px; border-radius: 8px; background: #183b54; color: #FFFFFF !important; font-size: 14px !important; font-weight: 600; white-space: nowrap; transition: background .2s; }
+html body #rfp-empty-state .rfp-vazio-card strong.rfp-vazio-titulo:not(#love-h-a):not(#love-h-b):not(#love-h-c) { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px; margin: 4px 0 14px; border-radius: 8px; background: #183b54; color: #FFFFFF !important; font-size: 14px !important; font-weight: 600; white-space: nowrap; transition: background .2s; }
 html body #rfp-empty-state .rfp-vazio-card:hover strong.rfp-vazio-titulo:not(#love-h-a):not(#love-h-b):not(#love-h-c) { background: #122c3f; }

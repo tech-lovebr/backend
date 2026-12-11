@@ -29,7 +29,7 @@ const AUTOMATICOS = {
     exemplo: { nome: 'Maria', link: 'https://love.com.br/' }
   },
   'Prospecção: convite para fornecedor': {
-    quando: 'Enviado em Fornecedores › Engine, no botão de e-mail de cada lead. {{nome}} é o nome da empresa e {{link}} leva ao cadastro no Hub já preenchido. O link de descadastro entra sozinho no fim.',
+    quando: 'Enviado em CRM › Lead Engine, no botão de e-mail de cada lead. {{nome}} é o nome da empresa e {{link}} leva ao cadastro no Hub já preenchido. O link de descadastro entra sozinho no fim.',
     exemplo: { nome: 'Buffet Alvorada', link: 'https://hub.love.com.br/signup' }
   },
   'Prospecção: mensagem do WhatsApp': {

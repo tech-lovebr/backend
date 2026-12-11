@@ -1,4 +1,4 @@
-// Vercel Serverless Function — Fornecedores › Engine (captura de leads).
+// Vercel Serverless Function — CRM › Lead Engine (captura de leads).
 // Endpoint: POST /api/engine   Header: Authorization: Bearer <access_token de um admin>
 //
 // Ações (campo "acao" no corpo):

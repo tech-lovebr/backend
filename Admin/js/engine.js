@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LOVE ADMIN — Fornecedores › Engine
+   LOVE ADMIN — CRM › Lead Engine
    Captura de leads de fornecedores em massa (Google Maps ou qualquer site)
    pelo Apify, e a fila de prospecção do comercial.
    - Nova captura: api/engine.js (acao criar) dispara o robô; o Apify avisa

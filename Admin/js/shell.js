@@ -14,8 +14,7 @@ const NAV_SECTIONS = [
         children: [
           { page: 'fornecedores', href: 'fornecedores.html', text: 'Cadastros' },
           { page: 'produtos', href: 'produtos.html', text: 'Produtos' },
-          { page: 'planos', href: 'planos.html', text: 'Planos' },
-          { page: 'engine', href: 'engine.html', text: 'Engine' }
+          { page: 'planos', href: 'planos.html', text: 'Planos' }
         ]
       },
       {
@@ -69,11 +68,19 @@ const NAV_SECTIONS = [
       // Central de ajuda dos anfitriões e dos fornecedores (abas na página).
       { page: 'ajuda', href: 'ajuda.html', text: 'Central de ajuda', icon: 'ajuda' }
     ]
+  },
+  {
+    label: 'CRM',
+    items: [
+      // Captura e prospecção de leads de fornecedores (Google Maps e sites).
+      { page: 'engine', href: 'engine.html', text: 'Lead Engine', icon: 'alvo' }
+    ]
   }
 ];
 
 // Ícones no mesmo traço do sidebar do B2B (Tabler outline, stroke 1.6).
 const ICONS = {
+  alvo: '<path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12 7a5 5 0 1 0 5 5" /><path d="M13 3.055a9 9 0 1 0 7.941 7.945" /><path d="M15 6v3h3l3 -3h-3v-3z" /><path d="M15 9l-3 3" />',
   grid: '<path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" />',
   store: '<path d="M3 21l18 0" /><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4" /><path d="M5 21l0 -10.15" /><path d="M19 21l0 -10.15" /><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4" />',
   users: '<path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /><path d="M21 21v-2a4 4 0 0 0 -3 -3.85" />',
@@ -469,7 +476,7 @@ document.addEventListener('DOMContentLoaded', () => {
      • MENOR    (1.0.1 → 1.1.0): função ou tela nova, sem quebrar o que existe;
      • MAIOR    (1.1.0 → 2.0.0): mudança que muda o jeito de usar o Admin.
    Ao subir MENOR, a CORREÇÃO volta a 0; ao subir MAIOR, as duas voltam a 0. */
-const VERSAO_ADMIN = '1.18.0';
+const VERSAO_ADMIN = '1.18.1';
 
 /* Rodapé igual ao do Hub e da plataforma: © Love Hub Ltda + "Feito com
    amor…" à esquerda e, no lugar de Privacidade/Termos, a versão do Admin. */

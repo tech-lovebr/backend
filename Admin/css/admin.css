@@ -4933,3 +4933,5 @@ body[data-theme="dark"] .rede-icone { background: transparent; border-color: rgb
 /* Fluxo de e-mails: à direita, aberto ou não (e quando abriu). */
 .email-conta-situacao { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
 .email-conta-situacao .cell-muted { font-size: 11px; white-space: nowrap; }
+.email-conta-situacao { gap: 4px; }
+.email-conta-passo { display: inline-flex; align-items: center; gap: 6px; }

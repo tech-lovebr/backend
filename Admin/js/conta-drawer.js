@@ -1107,15 +1107,19 @@ const ContaDrawer = (() => {
     const descadastrado = (d.data || []).length > 0;
 
     // Só o que já saiu: quando foi enviado e se foi aberto (e quando).
+    const quando = d => `<span class="cell-muted">${escapeHtml(dataHoraCompleta(d))}</span>`;
     const linhas = envios.map(e => {
       const falhou = FALHOU_EMAIL.includes(e.status);
       const situacao = falhou
         ? badge(STATUS_DO_EMAIL[e.status][0], STATUS_DO_EMAIL[e.status][1])
-        : e.aberto_em ? badge('Aberto', 'badge-success') : badge('Não aberto');
+        : [
+            e.aberto_em ? badge('Aberto', 'badge-success') + quando(e.aberto_em) : badge('Não aberto'),
+            e.clicado_em ? badge('Clicou no link', 'badge-success') + quando(e.clicado_em) : badge('Não clicou')
+          ].map(x => `<span class="email-conta-passo">${x}</span>`).join('');
       return `
       <div class="email-conta">
         <span class="email-conta-nome">${escapeHtml(e.assunto || e.template || 'E-mail')}<span class="cell-muted">Enviado em ${escapeHtml(dataHoraCompleta(e.created_at))}</span></span>
-        <span class="email-conta-situacao">${situacao}${e.aberto_em && !falhou ? `<span class="cell-muted">${escapeHtml(dataHoraCompleta(e.aberto_em))}</span>` : ''}</span>
+        <span class="email-conta-situacao">${situacao}</span>
       </div>`;
     }).join('');
 

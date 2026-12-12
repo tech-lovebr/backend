@@ -4929,3 +4929,7 @@ body[data-theme="dark"] .rede-icone { background: transparent; border-color: rgb
 .campo-prefixo { position: absolute; left: .75rem; top: 50%; transform: translateY(-50%); font-size: .875rem; font-weight: 500; color: #71717A; pointer-events: none; }
 .campo-com-prefixo .field-input { padding-left: 2.75rem; font-variant-numeric: tabular-nums; }
 .plano-dominio { margin: -.25rem 0 1rem; }
+
+/* Fluxo de e-mails: à direita, aberto ou não (e quando abriu). */
+.email-conta-situacao { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.email-conta-situacao .cell-muted { font-size: 11px; white-space: nowrap; }

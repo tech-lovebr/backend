@@ -579,7 +579,7 @@ const ContaDrawer = (() => {
    */
   function detalheDaConta(c) {
     if (c.origem === 'b2b') return detalheFornecedor(c.id);
-    if (c.origem === 'anfitriao') return detalheAnfitriao(c.id) + jornadaDoAnfitriao(c);
+    if (c.origem === 'anfitriao') return detalheAnfitriao(c.id) + fluxoDeEmails(c);
     return '';
   }
 
@@ -1069,73 +1069,22 @@ const ContaDrawer = (() => {
       ${listaEventos}`;
   }
 
-  /* ------------------------------------------------ Jornada e e-mails
-     Em que ponto da Love o anfitrião está (conta → evento → publicado →
-     convidados → presentes) e os e-mails que ele recebeu, com os lembretes
-     "Finalize o seu evento" (api/lembrete-rascunho.js: 1 e 3 dias depois do
-     cadastro, para quem não publicou). Os e-mails vêm de email_envios. */
-  const LEMBRETES = [
-    { template: 'Lembrete rascunho 1d', dias: 1, rotulo: 'Lembrete de 1 dia' },
-    { template: 'Lembrete rascunho 3d', dias: 3, rotulo: 'Lembrete de 3 dias' }
-  ];
+  /* ------------------------------------------------ Fluxo de e-mails
+     Os e-mails que já saíram para o anfitrião (email_envios): quando foi
+     enviado e se foi aberto. */
   const STATUS_DO_EMAIL = {
     entregue: ['Entregue', 'badge-success'], enviado: ['Enviado', 'badge-info'], atrasado: ['Atrasado', 'badge-warning'],
     bounce: ['Não entregue', 'badge-danger'], denuncia: ['Marcado como spam', 'badge-danger'], rejeitado: ['Rejeitado', 'badge-danger'], falhou: ['Falhou', 'badge-danger']
   };
   const FALHOU_EMAIL = ['bounce', 'denuncia', 'rejeitado', 'falhou'];
-  const DIA_MS = 24 * 60 * 60 * 1000;
-
-  function etapasDoAnfitriao(c) {
-    const cliente = (DADOS.clientes || []).find(x => x.id === c.id);
-    const eventos = (DADOS.eventos || []).filter(x => x.cliente_id === c.id && !x.deleted_at);
-    const ids = new Set(eventos.map(e => e.id));
-    const convidados = (DADOS.convidados || []).filter(x => x.cliente_id === c.id || ids.has(x.evento_id)).length;
-    const presentes = (DADOS.presentes || []).filter(x => x.cliente_id === c.id || ids.has(x.evento_id)).length;
-    const primeiro = eventos.slice().sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0))[0];
-    const publicado = eventos.some(e => e.slug);
-    return {
-      publicado,
-      etapas: [
-        { rotulo: 'Criou a conta', feito: true, quando: c.criado_em },
-        { rotulo: 'Criou o evento', feito: eventos.length > 0, quando: primeiro && primeiro.created_at,
-          extra: !eventos.length && cliente && cliente.intended_event_type ? 'escolheu o tipo, não criou' : '' },
-        { rotulo: 'Publicou o evento', feito: publicado },
-        { rotulo: 'Adicionou convidados', feito: convidados > 0, extra: convidados ? `${formatNumber(convidados)} convidado${convidados === 1 ? '' : 's'}` : '' },
-        { rotulo: 'Montou a lista de presentes', feito: presentes > 0, extra: presentes ? `${formatNumber(presentes)} presente${presentes === 1 ? '' : 's'}` : '' }
-      ]
-    };
-  }
 
   /* Fluxo de e-mails da conta, em acordeão (começa fechado). */
-  function jornadaDoAnfitriao() {
+  function fluxoDeEmails() {
     return `
       <details class="secao-acordeao">
         <summary><span>Fluxo de e-mails</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
         <div id="emails-da-conta"><p class="cell-muted" style="font-size:.8125rem;margin:0">Carregando…</p></div>
       </details>`;
-  }
-
-  /** Situação de cada lembrete "Finalize o seu evento" para esta conta. */
-  function situacaoDoLembrete(l, c, envios, publicado, descadastrado) {
-    const enviado = envios.find(e => e.template === l.template);
-    if (enviado) return { envio: enviado };
-    const criada = new Date(c.criado_em || 0).getTime();
-    const devido = criada + l.dias * DIA_MS;
-    if (publicado) return { texto: 'Não precisa: o evento já foi publicado' };
-    if (descadastrado) return { texto: 'Não vai receber: pediu para não receber e-mails da Love' };
-    if (Date.now() < devido) {
-      // O envio roda todo dia às 10h (horário de Brasília) e pega quem já fez N dias de conta.
-      const d = new Date(devido);
-      const dezHoras = new Date(d); dezHoras.setHours(10, 0, 0, 0);
-      if (dezHoras < d) dezHoras.setDate(dezHoras.getDate() + 1);
-      return { texto: `Previsto para ${formatDate(dezHoras.toISOString())}, às 10h` };
-    }
-    // O lembrete só alcança contas com até N+2 dias; o primeiro envio foi em 3/12/2026 às 10h.
-    if (Date.now() > devido + 2 * DIA_MS) {
-      const primeiroEnvio = Date.parse('2026-12-03T13:00:00Z');
-      return { texto: devido + 2 * DIA_MS < primeiroEnvio ? 'Não recebeu: a conta é de antes do lembrete existir' : 'Não recebeu: o envio daquele dia falhou ou não rodou' };
-    }
-    return { texto: 'Sai no próximo envio, às 10h' };
   }
 
   async function carregarEmailsDaConta(c) {
@@ -1155,36 +1104,24 @@ const ContaDrawer = (() => {
     if (!alvo) return; // trocou de conta enquanto carregava
     if (r.error) { alvo.innerHTML = '<p class="cell-muted" style="font-size:.8125rem;margin:0">Não foi possível ler os e-mails.</p>'; return; }
     const envios = r.data;
-    const { publicado } = etapasDoAnfitriao(c);
     const descadastrado = (d.data || []).length > 0;
 
-    const passos = e => {
-      const p = [['Enviado', e.created_at], ['Entregue', e.entregue_em], ['Aberto', e.aberto_em], ['Clicou', e.clicado_em]];
-      if (FALHOU_EMAIL.includes(e.status)) return `<span class="email-funil">${badge(STATUS_DO_EMAIL[e.status][0], STATUS_DO_EMAIL[e.status][1])}${e.erro ? ` <span class="cell-muted">${escapeHtml(e.erro.slice(0, 80))}</span>` : ''}</span>`;
-      return `<span class="email-funil">${p.map(([rot, quando]) => `<span class="email-funil-passo ${quando || (rot === 'Entregue' && e.status === 'entregue') ? 'is-feito' : ''}" title="${quando ? escapeHtml(dataHoraCompleta(quando)) : ''}">${rot}</span>`).join('')}</span>`;
-    };
-
-    const lembretes = LEMBRETES.map(l => {
-      const s = situacaoDoLembrete(l, c, envios, publicado, descadastrado);
+    // Só o que já saiu: quando foi enviado e se foi aberto (e quando).
+    const linhas = envios.map(e => {
+      const falhou = FALHOU_EMAIL.includes(e.status);
+      const situacao = falhou
+        ? badge(STATUS_DO_EMAIL[e.status][0], STATUS_DO_EMAIL[e.status][1])
+        : e.aberto_em ? badge('Aberto', 'badge-success') : badge('Não aberto');
       return `
-        <div class="email-conta">
-          <span class="email-conta-nome">${escapeHtml(l.rotulo)}<span class="cell-muted">Finalize o seu evento</span></span>
-          ${s.envio
-            ? `<span class="email-conta-quando">${escapeHtml(dataHoraCompleta(s.envio.created_at))}</span>${passos(s.envio)}`
-            : `<span class="email-conta-quando cell-muted">${escapeHtml(s.texto)}</span>`}
-        </div>`;
-    }).join('');
-
-    const outros = envios.filter(e => !LEMBRETES.some(l => l.template === e.template)).map(e => `
       <div class="email-conta">
-        <span class="email-conta-nome">${escapeHtml(e.assunto || e.template || 'E-mail')}${e.template && e.template !== e.assunto ? `<span class="cell-muted">${escapeHtml(e.template)}</span>` : ''}</span>
-        <span class="email-conta-quando">${escapeHtml(dataHoraCompleta(e.created_at))}</span>
-        ${passos(e)}
-      </div>`).join('');
+        <span class="email-conta-nome">${escapeHtml(e.assunto || e.template || 'E-mail')}<span class="cell-muted">Enviado em ${escapeHtml(dataHoraCompleta(e.created_at))}</span></span>
+        <span class="email-conta-situacao">${situacao}${e.aberto_em && !falhou ? `<span class="cell-muted">${escapeHtml(dataHoraCompleta(e.aberto_em))}</span>` : ''}</span>
+      </div>`;
+    }).join('');
 
     alvo.innerHTML = `
       ${descadastrado ? '<p class="jornada-aviso">Pediu para não receber e-mails de ofertas e lembretes da Love.</p>' : ''}
-      <div class="emails-conta">${lembretes}${outros}</div>`;
+      ${linhas ? `<div class="emails-conta">${linhas}</div>` : '<p class="cell-muted" style="font-size:.8125rem;margin:0">Nenhum e-mail enviado ainda.</p>'}`;
   }
 
   /* Tipo de evento escolhido no cadastro (onboarding) por quem ainda não

@@ -1106,24 +1106,13 @@ const ContaDrawer = (() => {
     };
   }
 
-  function jornadaDoAnfitriao(c) {
-    const { etapas } = etapasDoAnfitriao(c);
-    const parada = etapas.findIndex(e => !e.feito);
-    const momento = parada === -1 ? 'Passou por todas as etapas' : `Parou em: ${etapas[parada].rotulo.toLowerCase().replace(/^criou/, 'criar').replace(/^publicou/, 'publicar').replace(/^adicionou/, 'adicionar').replace(/^montou/, 'montar')}`;
+  /* Fluxo de e-mails da conta, em acordeão (começa fechado). */
+  function jornadaDoAnfitriao() {
     return `
-      <p class="drawer-section-title">Jornada na Love</p>
-      <p class="jornada-momento">${escapeHtml(momento)}</p>
-      <ol class="jornada">
-        ${etapas.map((e, i) => `
-          <li class="jornada-etapa ${e.feito ? 'is-feito' : i === parada ? 'is-atual' : ''}">
-            <span class="jornada-ponto" aria-hidden="true"></span>
-            <span class="jornada-rotulo">${escapeHtml(e.rotulo)}${e.extra ? `<span class="cell-muted"> · ${escapeHtml(e.extra)}</span>` : ''}</span>
-            <span class="jornada-quando">${e.feito && e.quando ? escapeHtml(formatDate(e.quando)) : e.feito ? 'Feito' : i === parada ? 'Agora' : ''}</span>
-          </li>`).join('')}
-      </ol>
-
-      <p class="drawer-section-title">E-mails recebidos</p>
-      <div id="emails-da-conta"><p class="cell-muted" style="font-size:.8125rem;margin:0">Carregando…</p></div>`;
+      <details class="secao-acordeao">
+        <summary><span>Fluxo de e-mails</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></summary>
+        <div id="emails-da-conta"><p class="cell-muted" style="font-size:.8125rem;margin:0">Carregando…</p></div>
+      </details>`;
   }
 
   /** Situação de cada lembrete "Finalize o seu evento" para esta conta. */
@@ -1195,8 +1184,7 @@ const ContaDrawer = (() => {
 
     alvo.innerHTML = `
       ${descadastrado ? '<p class="jornada-aviso">Pediu para não receber e-mails de ofertas e lembretes da Love.</p>' : ''}
-      <div class="emails-conta">${lembretes}${outros}</div>
-      <p class="cell-muted" style="font-size:.75rem;margin:.625rem 0 0">E-mails de confirmação de cadastro e de senha saem pelo Supabase e não aparecem aqui.</p>`;
+      <div class="emails-conta">${lembretes}${outros}</div>`;
   }
 
   /* Tipo de evento escolhido no cadastro (onboarding) por quem ainda não

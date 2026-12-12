@@ -15,6 +15,8 @@ let METRICAS = new Map();
 let ULTIMO_ACESSO = new Map();
 /** Foto de perfil (Google ou cadastro), também da admin_listar_contas(). */
 let FOTOS = new Map();
+/** E.R. (engagement rate) de cada conta: indiceDeEngajamento() em utils.js. */
+let ENGAJAMENTO = new Map();
 
 /** Contas marcadas na tabela, para as ações em massa. */
 let SELECIONADAS = new Set();
@@ -23,25 +25,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!(await window.adminReady)) return;
 
   const tbody = document.getElementById('tbody');
-  renderLoading(tbody, 7);
+  renderLoading(tbody, 8);
 
-  const [clientes, eventos, convidados, presentes, carteira, conversas, contas] = await Promise.all([
+  const [clientes, eventos, convidados, presentes, carteira, conversas, contas, contribuicoes] = await Promise.all([
     safeSelect('clientes', '*'),
-    safeSelect('eventos', 'id, cliente_id, titulo, tipo, data_evento, status, slug'),
+    safeSelect('eventos', 'id, cliente_id, titulo, tipo, data_evento, status, slug, deleted_at'),
     safeSelect('convidados', 'cliente_id, status, extra'),
     safeSelect('presentes', 'cliente_id, valor, status'),
     safeSelect('cliente_wallet_transactions', 'cliente_id, type, amount'),
     safeSelect('conversations', 'cliente_id'),
-    supabaseClient.rpc('admin_listar_contas')
+    supabaseClient.rpc('admin_listar_contas'),
+    safeSelect('presentes_contribuicoes', 'evento_id, status')
   ]);
 
-  if (clientes.error) return renderError(tbody, 7, clientes.error);
+  if (clientes.error) return renderError(tbody, 8, clientes.error);
 
   CLIENTES = clientes.data;
   // Sem a função no banco a coluna fica vazia, em vez de derrubar a página.
   ULTIMO_ACESSO = new Map((contas.data || []).map(c => [c.id, c.ultimo_acesso]));
   FOTOS = new Map((contas.data || []).map(c => [c.id, c.foto]));
   EVENTOS = eventos.data;
+  ENGAJAMENTO = indiceDeEngajamento({ contas: contas.data, clientes: clientes.data, eventos: eventos.data, convidados: convidados.data, presentes: presentes.data, contribuicoes: contribuicoes.data });
   METRICAS = montarMetricas({
     eventos: eventos.data,
     convidados: convidados.data,
@@ -91,6 +95,7 @@ function exportar() {
     { titulo: 'Cidade', valor: c => c.city },
     { titulo: 'Evento indicado no cadastro', valor: c => c.intended_event_type_label },
     { titulo: 'Data de evento indicada no cadastro', valor: c => formatDate(c.intended_event_date) },
+    { titulo: 'E.R. (engagement rate)', valor: c => ENGAJAMENTO.get(c.id)?.nota ?? '' },
     { titulo: 'Eventos', valor: c => metricas(c.id).eventos },
     { titulo: 'Convidados', valor: c => metricas(c.id).convidados },
     { titulo: 'Confirmados', valor: c => metricas(c.id).confirmados },
@@ -267,7 +272,7 @@ function render() {
 
   if (!lista.length) {
     renderBarraDeSelecao();
-    renderEmpty(tbody, 7, 'Nenhum anfitrião encontrado',
+    renderEmpty(tbody, 8, 'Nenhum anfitrião encontrado',
       CLIENTES.length ? 'Ajuste a busca ou o período acima.' : 'Nenhuma conta de anfitrião foi criada ainda.');
     return;
   }
@@ -284,6 +289,7 @@ function render() {
         <td class="col-numero cell-muted">${escapeHtml(numeroDoCadastro(c.id))}</td>
         <td class="cell-strong"><span class="celula-com-perfil">${miniaturaDePerfil(FOTOS.get(c.id) || c.avatar_url)}<button type="button" class="nome-clicavel" data-ver="${escapeHtml(c.id)}">${dash(c.couple_name)}</button></span></td>
         <td class="cell-muted">${celulaEmail(c.email)}</td>
+        <td class="col-er">${celulaDeEngajamento(ENGAJAMENTO.get(c.id))}</td>
         <td>${formatNumber(m.eventos)}</td>
         <td class="cell-muted">${escapeHtml(rotuloDoSource(c.origem_cadastro))}</td>
         <td class="cell-muted">${escapeHtml(ultimoAcessoDe(c.id))}</td>

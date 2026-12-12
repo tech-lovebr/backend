@@ -1304,3 +1304,63 @@ function preencherFiltroDeSource(select, origens) {
     select.appendChild(opcao);
   });
 }
+
+/* ------------------------------------------------ E.R. (engagement rate)
+   Nota de 0 a 10 do quanto o anfitrião usa a Love. Vale a etapa mais alta
+   que ele alcançou:
+     0  conta não ativada (e-mail não verificado)
+     1  conta ativa (Google ou e-mail verificado)
+     2  evento em rascunho
+     4  criou o convite (publicado, com endereço)
+     5  adicionou convidados
+     6  criou a lista de presentes
+     7  10+ convidados e 3+ presentes na lista
+     8  algum convidado confirmou presença
+     9  recebeu um presente
+     10 recebeu presente e tem 10+ convidados confirmados */
+const ETAPAS_DO_ER = {
+  0: 'Conta não ativada', 1: 'Conta ativa', 2: 'Evento em rascunho', 4: 'Criou o convite',
+  5: 'Adicionou convidados', 6: 'Criou a lista de presentes', 7: 'Lista de convidados e de presentes montadas',
+  8: 'Convidados confirmando presença', 9: 'Recebeu presente', 10: 'Recebeu presentes e tem 10+ confirmados'
+};
+
+/** Map cliente_id → { nota, etapa }. dados: { contas, clientes, eventos, convidados, presentes, contribuicoes }. */
+function indiceDeEngajamento(dados) {
+  const contas = new Map((dados.contas || []).map(c => [c.id, c]));
+  const eventos = (dados.eventos || []).filter(e => !e.deleted_at);
+  const donoDoEvento = new Map(eventos.map(e => [e.id, e.cliente_id]));
+  const dono = x => x.cliente_id || donoDoEvento.get(x.evento_id);
+  const por = () => new Map();
+  const soma = (mapa, id, campo) => { if (!id) return; const v = mapa.get(id) || {}; v[campo] = (v[campo] || 0) + 1; mapa.set(id, v); };
+
+  const n = por();
+  eventos.forEach(e => { soma(n, e.cliente_id, 'eventos'); if (e.slug) soma(n, e.cliente_id, 'publicados'); });
+  (dados.convidados || []).forEach(g => { const id = dono(g); soma(n, id, 'convidados'); if (g.status === 'confirmado') soma(n, id, 'confirmados'); });
+  (dados.presentes || []).forEach(p => { const id = dono(p); soma(n, id, 'presentes'); if (p.status === 'recebido') soma(n, id, 'recebidos'); });
+  (dados.contribuicoes || []).forEach(c => { if (c.status === 'pago') soma(n, dono(c), 'recebidos'); });
+
+  const resultado = new Map();
+  (dados.clientes || []).forEach(cli => {
+    const conta = contas.get(cli.id);
+    const v = n.get(cli.id) || {};
+    let nota = 0;
+    if (!conta || conta.email_confirmado !== false) nota = 1;
+    if (v.eventos || cli.intended_event_type) nota = 2;
+    if (v.publicados) nota = 4;
+    if (v.convidados) nota = Math.max(nota, 5);
+    if (v.presentes) nota = Math.max(nota, 6);
+    if ((v.convidados || 0) >= 10 && (v.presentes || 0) >= 3) nota = Math.max(nota, 7);
+    if (v.confirmados) nota = Math.max(nota, 8);
+    if (v.recebidos) nota = Math.max(nota, 9);
+    if (v.recebidos && (v.confirmados || 0) >= 10) nota = 10;
+    resultado.set(cli.id, { nota, etapa: ETAPAS_DO_ER[nota] });
+  });
+  return resultado;
+}
+
+/** Célula da coluna E.R.: a nota colorida do vermelho (0–3) ao verde (10). */
+function celulaDeEngajamento(er) {
+  if (!er) return '<span class="cell-muted">—</span>';
+  const nivel = er.nota <= 3 ? 'vermelho' : er.nota === 4 ? 'laranja' : er.nota <= 6 ? 'amarelo' : er.nota <= 8 ? 'verde-claro' : 'verde';
+  return `<span class="er-nota er-${nivel}" title="Engagement rate: ${er.nota} de 10 · ${escapeHtml(er.etapa)}">${er.nota}</span>`;
+}

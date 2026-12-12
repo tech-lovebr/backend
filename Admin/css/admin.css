@@ -4937,3 +4937,12 @@ body[data-theme="dark"] .rede-icone { background: transparent; border-color: rgb
 .email-conta-passo { display: inline-flex; align-items: center; gap: 6px; }
 /* Aberto e Clicou lado a lado, na mesma linha. */
 .email-conta-situacao { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 12px; }
+
+/* E.R. (engagement rate): nota de 0 a 10, do vermelho ao verde. */
+.er-nota { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; padding: 2px 6px; border-radius: 6px; font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: default; }
+.er-vermelho { background: #FDECEC; color: #C62828; }
+.er-laranja { background: #FFF1E6; color: #D9590B; }
+.er-amarelo { background: #FEF6D8; color: #A16207; }
+.er-verde-claro { background: #EEF7E4; color: #4D7C0F; }
+.er-verde { background: #E3F5EA; color: #15803D; }
+th.col-er, td.col-er { width: 1%; white-space: nowrap; text-align: center; }

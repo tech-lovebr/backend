@@ -590,13 +590,13 @@ async function carregarContas() {
   const tbody = document.getElementById('tbody-contas');
   if (!tbody) return;
 
-  renderLoading(tbody, 5);
+  renderLoading(tbody, 6);
 
   const { data, error } = await supabaseClient.rpc('admin_listar_contas');
 
   if (error) {
     const faltaFuncao = /admin_listar_contas|does not exist|schema cache/i.test(error.message || '');
-    renderEmpty(tbody, 5,
+    renderEmpty(tbody, 6,
       faltaFuncao ? 'Função ainda não existe no banco' : 'Não foi possível carregar',
       faltaFuncao
         ? 'Rode supabase/migrations/015_contas_origem.sql no SQL Editor do Supabase.'
@@ -634,7 +634,7 @@ function renderContas() {
 
   if (!lista.length) {
     paginacao.hidden = true;
-    renderEmpty(tbody, 5, 'Nenhuma conta encontrada',
+    renderEmpty(tbody, 6, 'Nenhuma conta encontrada',
       CONTAS.length ? 'Ajuste a busca, o canal ou o período.' : 'Nenhuma conta foi criada ainda.');
     return;
   }
@@ -655,11 +655,14 @@ function renderContas() {
 
   renderPaginacaoContas(ordenada.length, totalPaginas, inicio, pagina.length);
 
+  // E.R. só para anfitriões, e só depois que os dados do painel chegam.
+  const er = DADOS ? indiceDeEngajamento({ contas: CONTAS, clientes: DADOS.clientes, eventos: DADOS.eventos, convidados: DADOS.convidados, presentes: DADOS.presentes, contribuicoes: DADOS.contribuicoes }) : new Map();
   tbody.innerHTML = pagina.map(c => `
     <tr data-id="${c.id}">
       <td class="col-numero cell-muted">${escapeHtml(numeroDoCadastro(c))}</td>
       <td class="cell-strong"><span class="celula-com-perfil">${miniaturaDePerfil(c.foto)}<span>${dash(c.email)}</span></span></td>
       <td>${canalDaConta(c)}</td>
+      <td class="col-er">${c.origem === 'anfitriao' ? celulaDeEngajamento(er.get(c.id)) : '<span class="cell-muted">—</span>'}</td>
       <td class="cell-muted">${escapeHtml(formatDate(c.criado_em))}</td>
       <td class="cell-muted">${escapeHtml(c.ultimo_acesso ? formatRelative(c.ultimo_acesso) : 'nunca')}</td>
     </tr>`).join('');

@@ -4935,3 +4935,5 @@ body[data-theme="dark"] .rede-icone { background: transparent; border-color: rgb
 .email-conta-situacao .cell-muted { font-size: 11px; white-space: nowrap; }
 .email-conta-situacao { gap: 4px; }
 .email-conta-passo { display: inline-flex; align-items: center; gap: 6px; }
+/* Aberto e Clicou lado a lado, na mesma linha. */
+.email-conta-situacao { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 12px; }

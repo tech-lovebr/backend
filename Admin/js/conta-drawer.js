@@ -422,7 +422,9 @@ const ContaDrawer = (() => {
           ${c.origem === 'b2b' && !EDITANDO && fornecedorDe(c.id) ? '' : linha('Data de nascimento', EDITANDO && c.origem === 'b2b'
             ? campoTexto('birthday', fornecedorDe(c.id)?.birthday, '', 'date')
             : escapeHtml((c.origem === 'anfitriao' ? nascimentoComIdade(nascimento) : nascimento) || 'Não informada'))}
+          ${c.origem === 'anfitriao' ? linha('Data do evento', escapeHtml(dataDoEventoDoCadastro(c))) : ''}
           ${mostrarCanal ? linha('Canal', escapeHtml(origem.rotulo)) : ''}
+          ${c.origem === 'anfitriao' ? linha('Interesse', escapeHtml(interesseDoCadastro(c))) : ''}
           ${linha('Criada em', escapeHtml(dataHoraCompleta(c.criado_em) || '—'))}
           ${acesso && acesso.exato ? linha('Cadastrou-se em', escapeHtml(acesso.texto)) : ''}
           ${ultimoAparelho(c) ? linha('Último aparelho', escapeHtml(ultimoAparelho(c))) : ''}
@@ -1131,6 +1133,20 @@ const ContaDrawer = (() => {
   /* Tipo de evento escolhido no cadastro (onboarding) por quem ainda não
      terminou de criar o evento: aparece como rascunho, sem abrir detalhe. */
   const TIPOS_DO_CADASTRO = { wedding: 'Casamento', birthday: 'Aniversário', anniversary: 'Bodas', baby_shower: 'Chá de bebê / fraldas', baby: 'Chá de bebê / fraldas', bridal_shower: 'Chá de panela', gender_reveal: 'Chá revelação', corporate: 'Corporativo' };
+  /* O que a pessoa respondeu no onboarding do cadastro: o tipo de evento
+     que quer celebrar e a data dele ("Ainda não sei", migration 139). */
+  const clienteDaConta = c => (DADOS?.clientes || []).find(x => x.id === c.id);
+  function interesseDoCadastro(c) {
+    const cli = clienteDaConta(c);
+    if (!cli || !cli.intended_event_type) return 'Não informado';
+    return cli.intended_event_type_label || TIPOS_DO_CADASTRO[cli.intended_event_type] || EVENT_TYPE_LABELS[cli.intended_event_type] || cli.intended_event_type;
+  }
+  function dataDoEventoDoCadastro(c) {
+    const cli = clienteDaConta(c);
+    if (cli?.intended_event_date) return formatDate(cli.intended_event_date);
+    return cli?.intended_event_date_unknown ? 'Ainda não sei' : 'Não informado';
+  }
+
   function rascunhoDoCadastro(cliente) {
     if (!cliente || !cliente.intended_event_type) return '';
     const tipo = cliente.intended_event_type_label || TIPOS_DO_CADASTRO[cliente.intended_event_type] || EVENT_TYPE_LABELS[cliente.intended_event_type] || cliente.intended_event_type;

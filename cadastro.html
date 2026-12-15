@@ -489,6 +489,11 @@
         const { error } = await supabaseClient.from('clientes').update(dados).eq('id', session.user.id);
         if (error) console.error('Erro ao salvar nome/nascimento da conta nova:', error);
       }
+      // "Ainda não sei" na data do evento (migration 139). Separado para, sem a
+      // coluna no banco, não perder o nome e o nascimento gravados acima.
+      if (!eventDate && document.getElementById('onboard-eventdate-unknown').checked) {
+        await supabaseClient.from('clientes').update({ intended_event_date_unknown: true }).eq('id', session.user.id);
+      }
       if (onboardType) {
         localStorage.setItem('love-pending-event-type', onboardType);
         localStorage.setItem('love-pending-event-type-label', onboardTypeLabel || '');
@@ -708,6 +713,7 @@
             intended_event_type: onboardType || null,
             intended_event_type_label: onboardTypeLabel || null,
             intended_event_date: eventDate || null,
+            intended_event_date_unknown: !eventDate && document.getElementById('onboard-eventdate-unknown').checked,
             ...window.LoveOrigem.dadosDoSignUp(),
             ...dadosDoDispositivo()
           }

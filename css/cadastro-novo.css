@@ -337,3 +337,6 @@ body[data-theme="dark"] #cd#cd .olho-senha:hover { color: #FFFFFF; }
 #cd#cd#cd .onboard-step > h1, #cd#cd#cd .onboard-step > h1 + p, #cd#cd#cd .onboard-step[data-step="1"]:has(#btn-onboard-google) > h1 + p.text-zinc-500 { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; }
 #cd#cd#cd .onboard-step > h1 { color: #183B54 !important; }
 #cd#cd#cd .onboard-step > h1 :is(i, b) { color: inherit !important; }
+
+/* Título e subtítulo centralizados (celular e computador). */
+#cd#cd#cd#cd .onboard-step > h1, #cd#cd#cd#cd .onboard-step > h1 + p, #cd#cd#cd#cd .onboard-step[data-step="1"]:has(#btn-onboard-google) > h1 + p.text-zinc-500 { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }

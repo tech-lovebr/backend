@@ -421,3 +421,6 @@ body[data-theme="dark"] #view-login#view-login #login-panel-signin .lg-campo inp
 #view-login#view-login#view-login .lg-titulo b { font-weight: 600 !important; }
 #view-login#view-login#view-login #login-panel-signin .lg-cabeca { gap: 10px !important; margin-bottom: 26px !important; }
 #view-login#view-login#view-login #login-panel-signin .lg-sub-entrar { display: block !important; margin: 0 !important; font-size: 15.5px !important; line-height: 1.5 !important; color: #5B6779 !important; max-width: none !important; }
+
+/* Título e subtítulo centralizados (celular e computador). */
+#view-login#view-login#view-login#view-login .lg-cabeca :is(.lg-titulo, .lg-sub) { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }

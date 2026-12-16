@@ -175,6 +175,7 @@
       configuracoes: { pt: 'Configurações', en: 'Settings' },
       falarComSuporte: { pt: 'Falar com Suporte', en: 'Contact Support' },
       indicarAmigo: { pt: 'Indicar um amigo', en: 'Refer a friend' },
+      linkIndicacao: { pt: 'Link de Indicação', en: 'Referral Link' },
       centralDeAjuda: { pt: 'Central de Ajuda', en: 'Help Center' },
       sair: { pt: 'Sair', en: 'Log out' },
       abrirMenu: { pt: 'Abrir menu', en: 'Open menu' },

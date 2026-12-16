@@ -1641,7 +1641,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /** Indicar um amigo (/indicar-amigo): conteúdo em js/indicar-amigo.js. */
   function openIndicarPage(opts = {}) {
-    abrirPaginaDaConta('tab-indicar', '/indicar-amigo', 'Indicar um amigo', opts);
+    abrirPaginaDaConta('tab-indicar', '/indicar-amigo', 'Link de Indicação', opts);
     /** @type {any} */ (window).LoveIndicar?.render();
   }
 

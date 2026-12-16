@@ -2367,5 +2367,6 @@ Object.assign(window.LOVE_PLATAFORMA_EN, {
 "Esse e-mail já foi indicado por outra pessoa.":"This email was already referred by someone else.",
 "Você chegou ao limite de 20 indicações por dia. Tente de novo amanhã.":"You reached the limit of 20 referrals per day. Try again tomorrow.",
 "Esse e-mail pediu para não receber mensagens da Love.":"This email asked not to receive messages from Love.",
-"A indicação foi salva, mas o e-mail não saiu agora. Tente enviar de novo mais tarde.":"The referral was saved, but the email could not be sent now. Try again later."
+"A indicação foi salva, mas o e-mail não saiu agora. Tente enviar de novo mais tarde.":"The referral was saved, but the email could not be sent now. Try again later.",
+"Link de Indicação":"Referral Link"
 });

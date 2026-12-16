@@ -451,6 +451,8 @@ body.auth-completar #view-login#view-login #signup-titulo { white-space: nowrap;
 #view-login#view-login#view-login .lg-cabeca :is(.lg-titulo, .lg-sub) { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; width: auto !important; max-width: none !important; }
 #view-login#view-login#view-login .lg-titulo, #view-login#view-login#view-login .lg-titulo :is(b, i) { color: #EAF1F8 !important; }
 #view-login#view-login#view-login .lg-titulo b { font-weight: 600 !important; }
+/* Acessar a conta (painel de login daqui) no mesmo tamanho do login.html. */
+#view-login#view-login #auth-view-login .lg-titulo { font-size: clamp(32px, 3.1vw, 44px) !important; }
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase-init.js?v=6"></script>
@@ -499,7 +501,8 @@ body.auth-completar #view-login#view-login #signup-titulo { white-space: nowrap;
           <!-- Entrar (quando a pessoa clica em "Entrar" no cadastro) -->
           <div id="auth-view-login" class="lg-painel hidden">
             <div class="lg-cabeca">
-              <h1 class="lg-titulo">Acesse sua conta</h1>
+              <h1 class="lg-titulo" data-en-html="&lt;b&gt;Access&lt;/b&gt; your account"><b>Acessar</b> a conta</h1>
+              <p class="lg-sub" data-en="Fill in your details to access your account.">Preencha os dados para acessar sua conta.</p>
             </div>
 
             <button type="button" id="google-login-btn" class="lg-btn lg-btn-claro">

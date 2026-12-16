@@ -4974,3 +4974,26 @@ table.data tbody tr.no-hover.engine-conta-criada:hover td { background: #EEF8F1;
 .engine-col-linha { white-space: nowrap; }
 .engine-col-nome { max-width: 260px; }
 .engine-nome { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Menu só com ícones quando uma tabela não cabe (vigiarAperto() em shell.js).
+   Passando o mouse, abre por cima do conteúdo, com a sombra de sobreposição. */
+@media (min-width: 1025px) {
+  body.sidebar-compacta .admin-main { margin-left: 72px; }
+  body.sidebar-compacta .admin-sidebar { width: 72px; overflow: hidden; transition: width .18s ease, box-shadow .18s ease; }
+  body.sidebar-compacta .admin-sidebar:hover { width: var(--sidebar-w); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  body.sidebar-compacta .admin-sidebar:not(:hover) .admin-nav-text,
+  body.sidebar-compacta .admin-sidebar:not(:hover) .admin-nav-badge,
+  body.sidebar-compacta .admin-sidebar:not(:hover) .sidebar-chevron,
+  body.sidebar-compacta .admin-sidebar:not(:hover) .admin-nav-children,
+  body.sidebar-compacta .admin-sidebar:not(:hover) .marca-etiqueta,
+  body.sidebar-compacta .admin-sidebar:not(:hover) .perfil-textos,
+  body.sidebar-compacta .admin-sidebar:not(:hover) .perfil-seletor { display: none !important; }
+  body.sidebar-compacta .admin-sidebar:not(:hover) .admin-nav-label { font-size: 0; padding: .5rem 0 .25rem; margin: 0 .75rem; border-top: 1px solid rgba(0,0,0,.06); }
+  body.sidebar-compacta .admin-sidebar:not(:hover) .admin-nav-label:first-child { border-top: 0; }
+  body.sidebar-compacta .admin-sidebar:not(:hover) .admin-nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+  body.sidebar-compacta .admin-sidebar:not(:hover) .admin-sidebar-brand { justify-content: center; padding: 0; }
+  body.sidebar-compacta .admin-sidebar:not(:hover) .admin-sidebar-brand img { width: 26px; height: 26px; object-fit: cover; object-position: left center; }
+  body.sidebar-compacta .admin-sidebar:not(:hover) .sidebar-perfil-botao { justify-content: center; }
+  body.sidebar-compacta .admin-sidebar .admin-nav-text,
+  body.sidebar-compacta .admin-sidebar .perfil-textos { white-space: nowrap; }
+}

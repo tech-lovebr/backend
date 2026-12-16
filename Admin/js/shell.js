@@ -167,10 +167,42 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderSidebar();
   renderTopbar(admin);
   renderHeaderBar();
+  vigiarAperto();
   document.body.classList.add('is-ready');
   refreshTicketBadge();
   refreshVerificacoesBadge();
 });
+
+/* Menu só com ícones quando falta espaço: se uma tabela da página não cabe
+   (as colunas ficam espremidas e cortadas), o menu lateral encolhe para os
+   ícones e devolve a largura ao conteúdo. Passando o mouse, ele abre por cima.
+   Volta ao normal quando a janela cresce de novo. Só no computador (acima de
+   1024px); abaixo disso o menu já é escondido. */
+function vigiarAperto() {
+  const corpo = document.body;
+  let larguraQueApertou = 0;
+  const apertado = () => [...document.querySelectorAll('.admin-content .table-wrap')]
+    .some(w => w.offsetParent && w.scrollWidth > w.clientWidth + 2);
+  const conferir = () => {
+    if (window.innerWidth <= 1024) { corpo.classList.remove('sidebar-compacta'); return; }
+    if (!corpo.classList.contains('sidebar-compacta')) {
+      if (apertado()) { corpo.classList.add('sidebar-compacta'); larguraQueApertou = window.innerWidth; }
+      return;
+    }
+    // Janela maior do que quando apertou: tenta o menu completo e desiste se apertar de novo.
+    if (window.innerWidth >= larguraQueApertou + 60) {
+      corpo.classList.remove('sidebar-compacta');
+      if (apertado()) corpo.classList.add('sidebar-compacta');
+      larguraQueApertou = window.innerWidth;
+    }
+  };
+  let espera = null;
+  const depois = () => { clearTimeout(espera); espera = setTimeout(conferir, 120); };
+  window.addEventListener('resize', depois);
+  const conteudo = document.querySelector('.admin-content');
+  if (conteudo) new MutationObserver(depois).observe(conteudo, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  depois();
+}
 
 function renderSidebar() {
   const host = document.getElementById('admin-sidebar');
@@ -476,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
      • MENOR    (1.0.1 → 1.1.0): função ou tela nova, sem quebrar o que existe;
      • MAIOR    (1.1.0 → 2.0.0): mudança que muda o jeito de usar o Admin.
    Ao subir MENOR, a CORREÇÃO volta a 0; ao subir MAIOR, as duas voltam a 0. */
-const VERSAO_ADMIN = '1.22.2';
+const VERSAO_ADMIN = '1.23.0';
 
 /* Rodapé igual ao do Hub e da plataforma: © Love Hub Ltda + "Feito com
    amor…" à esquerda e, no lugar de Privacidade/Termos, a versão do Admin. */

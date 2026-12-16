@@ -58,8 +58,8 @@
   // --------------------------------------------------------------------------
   // Página
   // --------------------------------------------------------------------------
-  /** @type {{ comissao: number, ativo: boolean, lista: any[], carregado: boolean, indisponivel: boolean, enviando: boolean, aviso: { tipo: string, texto: string } | null, email: string, saibaMais: boolean }} */
-  const estado = { comissao: 0, ativo: true, lista: [], carregado: false, indisponivel: false, enviando: false, aviso: null, email: '', saibaMais: false };
+  /** @type {{ comissao: number, ativo: boolean, lista: any[], carregado: boolean, indisponivel: boolean, enviando: boolean, aviso: { tipo: string, texto: string } | null, email: string }} */
+  const estado = { comissao: 0, ativo: true, lista: [], carregado: false, indisponivel: false, enviando: false, aviso: null, email: '' };
 
   const ERROS = /** @type {Record<string, string>} */ ({
     email_invalido: 'Digite um e-mail válido.',
@@ -109,8 +109,8 @@
     return `
       <section class="dash-card ind-convite">
         <h3 class="ind-titulo">Indique um amigo e ganhe dinheiro</h3>
-        <p class="ind-texto">Convide seus amigos para organizarem comemorações na Love e receba uma comissão sobre o valor dos presentes recebidos. <button type="button" class="ind-saiba-mais" data-ind-saiba-mais aria-expanded="${estado.saibaMais}" aria-controls="ind-saiba-mais-texto">${estado.saibaMais ? 'Mostrar menos' : 'Saiba mais'}</button></p>
-        <p class="ind-texto ind-saiba-mais-texto" id="ind-saiba-mais-texto"${estado.saibaMais ? '' : ' hidden'}>Quando o seu amigo criar a conta pelo seu convite e receber presentes pela Love, você ganha <strong>${pct(estado.comissao)}</strong> da comissão da Love em cada presente.</p>
+        <p class="ind-texto">Convide seus amigos para organizarem comemorações na Love e receba uma comissão sobre o valor dos presentes recebidos.</p>
+        <p class="ind-texto ind-texto-2">Quando o seu amigo criar a conta pelo seu convite e receber presentes pela Love, você ganha <strong>${pct(estado.comissao)}</strong> da comissão da Love em cada presente.</p>
         ${estado.ativo ? `
         <form class="ind-form" data-ind-form novalidate>
           <label class="field-label" for="ind-email">E-mail do amigo</label>
@@ -188,16 +188,6 @@
       desenhar();
     }
   }
-
-  // Saiba mais: abre (e fecha) o texto logo abaixo, sem sair da página.
-  document.addEventListener('click', (e) => {
-    const alvo = e.target instanceof Element ? e.target.closest('[data-ind-saiba-mais]') : null;
-    if (!alvo) return;
-    estado.saibaMais = !estado.saibaMais;
-    const campo = /** @type {HTMLInputElement|null} */ (document.getElementById('ind-email'));
-    if (campo) estado.email = campo.value;
-    desenhar();
-  });
 
   document.addEventListener('submit', (e) => {
     const form = e.target instanceof HTMLFormElement && e.target.matches('[data-ind-form]') ? e.target : null;

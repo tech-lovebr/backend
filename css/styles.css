@@ -18382,9 +18382,5 @@ html body #indicar-raiz .ind-carregando:not(#love-h-a) { color: #A1A1AA; font-si
   html body #indicar-raiz .ind-lista table :is(th, td):nth-child(3):not(#love-h-a) { display: none; }
 }
 
-/* Indicar um amigo: "Saiba mais" é um link no fim do texto que abre o parágrafo
-   de baixo (não sai da página). */
-html body #indicar-raiz .ind-saiba-mais:not(#love-h-a) { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: #183b54; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-html body #indicar-raiz .ind-saiba-mais:not(#love-h-a):hover { color: #122c3f; }
-html body #indicar-raiz .ind-saiba-mais-texto:not(#love-h-a) { margin-top: 10px; }
-html body #indicar-raiz .ind-saiba-mais-texto[hidden]:not(#love-h-a) { display: none; }
+/* Indicar um amigo: o segundo parágrafo (comissão) 10px abaixo do primeiro. */
+html body #indicar-raiz .ind-texto-2:not(#love-h-a) { margin-top: 10px; }

@@ -18339,3 +18339,45 @@ html body #carteira-raiz .cart-lista table :is(th, td).cart-num:last-child:not(#
    40px, cantos de 8px); a caixinha inteira continua clicável. */
 html body #rfp-empty-state .rfp-vazio-card strong.rfp-vazio-titulo:not(#love-h-a):not(#love-h-b):not(#love-h-c) { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px; margin: 4px 0 14px; border-radius: 8px; background: #183b54; color: #FFFFFF !important; font-size: 14px !important; font-weight: 600; white-space: nowrap; transition: background .2s; }
 html body #rfp-empty-state .rfp-vazio-card:hover strong.rfp-vazio-titulo:not(#love-h-a):not(#love-h-b):not(#love-h-c) { background: #122c3f; }
+
+/* =============================================================================
+   Indicar um amigo (/indicar-amigo, js/indicar-amigo.js)
+   Caixa do convite (texto + e-mail + Enviar convite), três números e a tabela
+   das indicações, 24px acima dela (mesmo respiro de Meus convidados).
+   ============================================================================= */
+html body #indicar-raiz:not(#love-h-a) { display: flex; flex-direction: column; gap: 24px; width: 100%; }
+html body #indicar-raiz .ind-convite:not(#love-h-a) { padding: 24px; border-radius: 10px; background: #FFFFFF; box-shadow: none; }
+html body #indicar-raiz .ind-titulo:not(#love-h-a) { margin: 0 0 6px; font-size: 18px; font-weight: 600; letter-spacing: -0.025em; color: #18181B; }
+html body #indicar-raiz .ind-texto:not(#love-h-a) { margin: 0; max-width: 680px; font-size: 14px; line-height: 1.6; color: #52525B; }
+html body #indicar-raiz .ind-texto strong:not(#love-h-a) { color: #183b54; font-weight: 600; }
+html body #indicar-raiz .ind-form:not(#love-h-a) { margin-top: 20px; max-width: 560px; }
+html body #indicar-raiz .ind-form .field-label:not(#love-h-a) { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: #18181B; }
+html body #indicar-raiz .ind-linha:not(#love-h-a) { display: flex; gap: 10px; align-items: stretch; }
+html body #indicar-raiz .ind-linha .field-input:not(#love-h-a) { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 14px; border: 0 !important; border-radius: 8px; background: rgba(24, 59, 84, 0.06); font-size: 15px; color: #18181B; outline: none; box-shadow: none !important; }
+html body #indicar-raiz .ind-linha .field-input:not(#love-h-a):focus { background: rgba(24, 59, 84, 0.10); }
+html body #indicar-raiz .ind-enviar:not(#love-h-a) { flex: 0 0 auto; height: 44px; padding: 0 20px; border-radius: 8px; background: #183b54; color: #FFFFFF; font-size: 14px; font-weight: 600; white-space: nowrap; }
+html body #indicar-raiz .ind-enviar:not(#love-h-a):hover:not(:disabled) { background: #122c3f; }
+html body #indicar-raiz .ind-aviso:not(#love-h-a) { margin: 10px 0 0; font-size: 13px; line-height: 1.5; }
+html body #indicar-raiz .ind-aviso-ok:not(#love-h-a) { color: #2F6B4F; }
+html body #indicar-raiz .ind-aviso-erro:not(#love-h-a) { color: #52525B; }
+html body #indicar-raiz .ind-metricas:not(#love-h-a) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+html body #indicar-raiz .ind-metrica:not(#love-h-a) { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border-radius: 10px; background: #FFFFFF; box-shadow: none; }
+html body #indicar-raiz .ind-metrica-rotulo:not(#love-h-a) { font-size: 11px; font-weight: 500; color: #A1A1AA; text-transform: uppercase; letter-spacing: 0.04em; }
+html body #indicar-raiz .ind-metrica-valor:not(#love-h-a) { font-size: 22px; font-weight: 600; color: #18181B; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+html body #indicar-raiz .ind-lista-titulo:not(#love-h-a) { margin: 8px 0 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; color: #18181B; }
+html body #indicar-raiz .ind-lista:not(#love-h-a) { border-radius: 10px; background: #FFFFFF; overflow: hidden; }
+html body #indicar-raiz .ind-lista :is(th, td):not(#love-h-a) { padding-left: 16px; padding-right: 16px; }
+html body #indicar-raiz .ind-lista :is(th, td).ind-num:not(#love-h-a):not(#love-h-b) { text-align: right; padding-right: 32px !important; white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 140px; }
+html body #indicar-raiz .ind-email:not(#love-h-a) { color: #18181B; font-weight: 500; }
+html body #indicar-raiz .ind-data:not(#love-h-a) { color: #52525B; white-space: nowrap; }
+html body #indicar-raiz .ind-status:not(#love-h-a) { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 500; background: rgba(24, 59, 84, 0.07); color: #3F3F46; white-space: nowrap; }
+html body #indicar-raiz .ind-status-cadastrado:not(#love-h-a) { background: #E6F2EC; color: #2F6B4F; }
+html body #indicar-raiz .ind-vazio:not(#love-h-a) { padding: 20px 16px; color: #71717A; }
+html body #indicar-raiz .ind-carregando:not(#love-h-a) { color: #A1A1AA; font-size: 14px; }
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  html body #indicar-raiz .ind-linha:not(#love-h-a) { flex-direction: column; }
+  html body #indicar-raiz .ind-enviar:not(#love-h-a) { width: 100%; height: 48px; }
+  html body #indicar-raiz .ind-linha .field-input:not(#love-h-a) { height: 48px; font-size: 16px; }
+  html body #indicar-raiz .ind-metricas:not(#love-h-a) { grid-template-columns: 1fr; gap: 10px; }
+  html body #indicar-raiz .ind-lista table :is(th, td):nth-child(3):not(#love-h-a) { display: none; }
+}

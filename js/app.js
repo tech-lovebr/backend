@@ -426,6 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ['btn-account-preview-site', 'Ver Meu Site'],
       ['btn-account-wallet', 'Financeiro'],
       ['btn-account-profile-data', 'Configurações'],
+      ['btn-account-indicar', 'Indicar um amigo'],
       ['btn-account-faq', 'Central de Ajuda']
     ];
     const SIMPLES = true;
@@ -873,6 +874,8 @@ document.addEventListener('DOMContentLoaded', () => {
           openNotificationsPage({ pushUrl: false });
         } else if (route.type === 'faq') {
           openFaqPage({ pushUrl: false });
+        } else if (route.type === 'indicar') {
+          openIndicarPage({ pushUrl: false });
         } else if (route.type === 'settings') {
           openAccountSettingsPage({ pushUrl: false });
         } else if (route.type === 'tab') {
@@ -1634,6 +1637,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     document.title = `${titulo} — Love`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /** Indicar um amigo (/indicar-amigo): conteúdo em js/indicar-amigo.js. */
+  function openIndicarPage(opts = {}) {
+    abrirPaginaDaConta('tab-indicar', '/indicar-amigo', 'Indicar um amigo', opts);
+    /** @type {any} */ (window).LoveIndicar?.render();
   }
 
   function openFaqPage(opts = {}) {
@@ -4159,7 +4168,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Inclui as rotas do próprio site: love.com.br/<slug> abre o convite, então
     // um evento não pode ter o mesmo nome de uma página da plataforma.
     const reservedSlugs = ['admin', 'login', 'register', 'dashboard', 'api', 'help', 'suporte', 'termos', 'privacidade', 'app', 'beatriz', 'lucas', 'casamento', 'evento',
-      'cadastro', 'sign-up', 'resetar-senha', 'convite-preview', 'privacidade', 'politica-de-privacidade', 'personalizar', 'presentes', 'convidados', 'carteira', 'fornecedores', 'notificacoes', 'duvidas', 'central-de-ajuda', 'configuracoes', 'organizador', 'blog', 'assets', 'css', 'js', 'lib', 'encontrar-evento', 'novo-evento', 'login', ...PAGINAS_DE_ASSUNTO];
+      'cadastro', 'sign-up', 'resetar-senha', 'convite-preview', 'privacidade', 'politica-de-privacidade', 'personalizar', 'presentes', 'convidados', 'carteira', 'fornecedores', 'notificacoes', 'duvidas', 'central-de-ajuda', 'indicar-amigo', 'configuracoes', 'organizador', 'blog', 'assets', 'css', 'js', 'lib', 'encontrar-evento', 'novo-evento', 'login', ...PAGINAS_DE_ASSUNTO];
     const existsInOtherEvents = state.events.some(ev => ev.id !== currentEventId && ev.slug === cleaned);
     const isReserved = reservedSlugs.includes(cleaned);
 
@@ -24606,6 +24615,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  document.getElementById('btn-account-indicar')?.addEventListener('click', () => {
+    dropdownUserAccount?.classList.add('hidden');
+    openIndicarPage();
+  });
+
   const btnAccountFaq = document.getElementById('btn-account-faq');
   if (btnAccountFaq) {
     btnAccountFaq.addEventListener('click', () => {
@@ -25263,6 +25277,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (path === '/privacidade') { openLegalDocPage('privacidade', { pushUrl: false }); return; }
     if (path === '/notificacoes' && state.currentView === 'dashboard') { openNotificationsPage({ pushUrl: false }); return; }
     if (path === '/central-de-ajuda' && state.currentView === 'dashboard') { openFaqPage({ pushUrl: false }); return; }
+    if (path === '/indicar-amigo' && state.currentView === 'dashboard') { openIndicarPage({ pushUrl: false }); return; }
     if (path === '/configuracoes' && state.currentView === 'dashboard') { openAccountSettingsPage({ pushUrl: false }); return; }
 
     const rota = lerRota(path);
@@ -25568,6 +25583,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // de rota "direta" das legais/abas, só que abrindo a página de notificações.
   const initialIsNotifications = window.location.pathname === '/notificacoes';
   const initialIsFaq = window.location.pathname === '/central-de-ajuda';
+  const initialIsIndicar = window.location.pathname === '/indicar-amigo';
   const initialIsSettings = window.location.pathname === '/configuracoes';
 
   // /novo-evento (link do rodapé dos e-mails): abre "Vamos criar um novo
@@ -25587,6 +25603,7 @@ document.addEventListener('DOMContentLoaded', () => {
   else if (initialLegalSlug) pendingInitialDashboardRoute = { type: 'legal', slug: initialLegalSlug };
   else if (initialIsNotifications) pendingInitialDashboardRoute = { type: 'notifications' };
   else if (initialIsFaq) pendingInitialDashboardRoute = { type: 'faq' };
+  else if (initialIsIndicar) pendingInitialDashboardRoute = { type: 'indicar' };
   else if (initialIsSettings) pendingInitialDashboardRoute = { type: 'settings' };
   else if (initialRailTab && initialRailTab !== 'overview') pendingInitialDashboardRoute = { type: 'tab', tab: initialRailTab, rota: initialRoute };
   else if (depoisDoLogin === 'novo-evento') pendingInitialDashboardRoute = { type: 'novoEvento' };
@@ -25731,6 +25748,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Source do cadastro: nunca atrapalha a entrada na plataforma.
     await window.LoveOrigem.gravarNoGoogle(session, primeiroAcessoGoogle)
       .catch(erro => console.warn('Source do cadastro não gravado:', erro));
+
+    // Indicar um amigo: conta criada pelo convite de alguém fica ligada a
+    // quem indicou (migration 141). Nunca atrapalha a entrada.
+    if (cliente) /** @type {any} */ (window).LoveIndicar?.vincular().catch(() => {});
 
     // Dados do /cadastro digitados antes de "Continuar com o Google" (nome,
     // nascimento, tipo e data do evento): gravados no cadastro agora que ele

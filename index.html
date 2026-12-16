@@ -55,8 +55,8 @@
        corpo da página (ex.: o carrossel do login) que já chama LoveI18n.t()
        durante o parse — por isso carrega aqui no <head>, não no fim do body
        junto dos outros scripts da plataforma. -->
-  <script src="js/i18n.js?v=20261216_acessar"></script>
-  <script src="js/i18n-plataforma.js?v=20261203_en28"></script>
+  <script src="js/i18n.js?v=20261216_indicar"></script>
+  <script src="js/i18n-plataforma.js?v=20261216_en29"></script>
 
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-GTSEBKVH96"></script>
@@ -137,7 +137,7 @@
   </script>
 
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="css/styles.css?v=20261210_respiro">
+  <link rel="stylesheet" href="css/styles.css?v=20261216_indicar">
   <link rel="stylesheet" href="css/landing.css?v=20261103_landing22">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@100..600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,100..600,0..100,0..1;1,9..144,100..600,0..100,0..1&family=Nothing+You+Could+Do&display=swap">
   <link rel="stylesheet" href="css/landing-nova.css?v=20261209_pessego">
@@ -886,6 +886,14 @@
             </button>
 
             <div class="border-t border-slate-100 my-1"></div>
+
+            <!-- 4. Indicar um amigo (js/indicar-amigo.js) -->
+            <button id="btn-account-indicar" class="w-full text-left px-3.5 py-2.5 rounded-xl text-[14.5px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-3 transition-all cursor-pointer">
+              <svg class="w-5 h-5 text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+              </svg>
+              <span data-love-i18n="dashboardChrome.indicarAmigo">Indicar um amigo</span>
+            </button>
 
             <!-- 4. Falar com Suporte -->
             <button id="btn-account-contact-support" class="w-full text-left px-3.5 py-2.5 rounded-xl text-[14.5px] font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-3 transition-all cursor-pointer">
@@ -3232,6 +3240,21 @@
              As perguntas vêm da tabela `faq` (editada no Admin); sem tabela
              ou sem linhas, usa a lista padrão do app.js.
              ================================================================= -->
+        <!-- =================================================================
+             PÁGINA: INDICAR UM AMIGO (/indicar-amigo) — menu da conta. O
+             anfitrião convida um amigo por e-mail e ganha uma porcentagem
+             (definida no Admin) da comissão da Love nos presentes do amigo.
+             Conteúdo montado por js/indicar-amigo.js (migration 141).
+             ================================================================= -->
+        <section id="tab-indicar" class="dashboard-tab-content space-y-0 w-full">
+          <div class="builder-toolbar">
+            <h2 class="floorplan-page-name" style="margin:0;" data-love-i18n="dashboardChrome.indicarAmigo">Indicar um amigo</h2>
+          </div>
+          <div class="px-6 sm:px-8 py-6 w-full max-w-none">
+            <div id="indicar-raiz" class="ind-raiz"></div>
+          </div>
+        </section>
+
         <section id="tab-faq" class="dashboard-tab-content space-y-0 w-full">
           <div class="builder-toolbar">
             <h2 id="faq-header-title" class="floorplan-page-name" style="margin:0;">Central de Ajuda</h2>
@@ -5850,9 +5873,10 @@
   <script src="js/animations.js?v=20260910_villasantanna"></script>
   <script src="js/tipos-evento.js?v=20261115_fraldas"></script>
   <script src="js/balao-aviso.js?v=2"></script>
-  <script src="js/app.js?v=20261203_assunto"></script>
+  <script src="js/app.js?v=20261216_indicar"></script>
   <script src="js/landing.js?v=20261128_ceu"></script>
   <script src="js/carteira.js?v=20261123_sacar"></script>
+  <script src="js/indicar-amigo.js?v=1"></script>
   <script src="js/checklist.js?v=20261118_chkdesk"></script>
   <script src="js/pedidos-orcamento.js?v=20261117_menus2"></script>
   <script src="js/contratos.js?v=20261123_ctsem"></script>

@@ -45,7 +45,7 @@
     login: {
       acessarConta: { pt: 'Acesse sua conta', en: 'Access your account' },
       entrarNaLove: { pt: 'Entrar na Love', en: 'Log in to Love' },
-      tituloHtml: { pt: '<b>Entrar</b>', en: '<b>Log in</b>' },
+      tituloHtml: { pt: '<b>Acessar</b> a conta', en: '<b>Access</b> your account' },
       subEntrar: { pt: 'Preencha os dados para acessar sua conta.', en: 'Fill in your details to access your account.' },
       email: { pt: 'Email', en: 'Email' },
       emailPlaceholder: { pt: 'seu.email@exemplo.com', en: 'you@example.com' },

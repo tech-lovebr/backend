@@ -331,3 +331,9 @@ body[data-theme="dark"] #cd#cd .olho-senha:hover { color: #FFFFFF; }
 #cd#cd#cd .onboard-step[data-step="1"] > h1 { margin-bottom: 10px !important; }
 #cd#cd#cd .onboard-step[data-step="1"] > h1 b { font-weight: 600 !important; }
 #cd#cd#cd .onboard-step[data-step="1"]:has(#btn-onboard-google) > h1 + p.text-zinc-500 { display: block !important; margin: 0 0 26px !important; text-align: center !important; font-size: 15.5px !important; line-height: 1.5 !important; color: #5B6779 !important; }
+
+/* Títulos e subtítulos alinhados à esquerda (no começo dos campos), e o
+   título na cor do logotipo do topo (#183B54). Igual no login. */
+#cd#cd#cd .onboard-step > h1, #cd#cd#cd .onboard-step > h1 + p, #cd#cd#cd .onboard-step[data-step="1"]:has(#btn-onboard-google) > h1 + p.text-zinc-500 { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; }
+#cd#cd#cd .onboard-step > h1 { color: #183B54 !important; }
+#cd#cd#cd .onboard-step > h1 :is(i, b) { color: inherit !important; }

@@ -325,3 +325,9 @@ body[data-theme="dark"] #cd#cd .olho-senha:hover { color: #FFFFFF; }
 @media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   #cd#cd#cd .cd-lado { padding-top: 40px !important; padding-bottom: 40px !important; }
 }
+
+/* "Criar nova conta" (Criar em negrito) e, logo abaixo, o subtítulo
+   "Crie seu convite digital grátis em minutos!", centralizado. */
+#cd#cd#cd .onboard-step[data-step="1"] > h1 { margin-bottom: 10px !important; }
+#cd#cd#cd .onboard-step[data-step="1"] > h1 b { font-weight: 600 !important; }
+#cd#cd#cd .onboard-step[data-step="1"]:has(#btn-onboard-google) > h1 + p.text-zinc-500 { display: block !important; margin: 0 0 26px !important; text-align: center !important; font-size: 15.5px !important; line-height: 1.5 !important; color: #5B6779 !important; }

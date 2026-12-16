@@ -453,6 +453,13 @@ html, body { background: #0C1824 !important; }
   #view-login#view-login#view-login .lg-cartao { border-radius: 24px !important; }
   #view-login#view-login#view-login .lg-pagina { grid-template-columns: minmax(0, 1fr) !important; justify-content: stretch !important; align-content: start !important; align-items: start !important; justify-items: center !important; padding-top: 24px !important; }
 }
+/* Títulos e subtítulos alinhados à esquerda, no começo dos campos e do botão
+   do Google; título (com o negrito) na cor do logo do cabeçalho. O "ou" e o
+   link de baixo continuam centralizados. Login e cadastro iguais. */
+#view-login#view-login#view-login .lg-cabeca { gap: 10px !important; margin-bottom: 26px !important; }
+#view-login#view-login#view-login .lg-cabeca :is(.lg-titulo, .lg-sub) { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; width: auto !important; max-width: none !important; }
+#view-login#view-login#view-login .lg-titulo, #view-login#view-login#view-login .lg-titulo :is(b, i) { color: #EAF1F8 !important; }
+#view-login#view-login#view-login .lg-titulo b { font-weight: 600 !important; }
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase-init.js?v=6"></script>

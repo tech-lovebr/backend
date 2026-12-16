@@ -2368,5 +2368,8 @@ Object.assign(window.LOVE_PLATAFORMA_EN, {
 "Você chegou ao limite de 20 indicações por dia. Tente de novo amanhã.":"You reached the limit of 20 referrals per day. Try again tomorrow.",
 "Esse e-mail pediu para não receber mensagens da Love.":"This email asked not to receive messages from Love.",
 "A indicação foi salva, mas o e-mail não saiu agora. Tente enviar de novo mais tarde.":"The referral was saved, but the email could not be sent now. Try again later.",
-"Link de Indicação":"Referral Link"
+"Link de Indicação":"Referral Link",
+"Indique um amigo e ganhe dinheiro":"Refer a friend and earn money",
+"Convide seus amigos para organizarem comemorações na Love e receba uma comissão sobre o valor dos presentes recebidos.":"Invite your friends to plan their celebrations on Love and earn a commission on the gifts they receive.",
+"Mostrar menos":"Show less"
 });

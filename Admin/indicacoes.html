@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GTSEBKVH96"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-GTSEBKVH96');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indicações | Administrador | Love</title>
+  <meta name="theme-color" content="#183b54">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon-love.svg?v=1">
+  <link rel="alternate icon" type="image/png" href="assets/fav-admin.png">
+  <link rel="apple-touch-icon" href="assets/fav-admin.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://krpgtixwmxwhtjchcufl.supabase.co" crossorigin>
+  <link rel="preconnect" href="https://love.com.br" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/admin.css?v=194">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/carregamento.js?v=3"></script>
+  <script src="js/supabase-init.js"></script>
+  <script src="js/utils.js?v=17"></script>
+  <script src="js/shell.js?v=108"></script>
+</head>
+<body data-page="indicacoes" data-title="Indicações">
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="admin-sidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <div class="admin-main">
+      <header class="admin-topbar" id="admin-topbar"></header>
+      <main class="admin-content">
+
+        <div id="lista-indicacoes">
+          <!-- Configuração do programa Indicar um amigo (afiliados_config, id = 1). -->
+          <section class="card indicacao-config">
+            <form class="card-body" id="form-config" novalidate>
+              <div class="indicacao-config-linha">
+                <label class="field">
+                  <span class="field-label">Comissão por indicação (%)</span>
+                  <input class="field-input" name="comissao" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+                </label>
+                <label class="interruptor">
+                  <input type="checkbox" name="ativo" role="switch">
+                  <span class="interruptor-trilho" aria-hidden="true"></span>
+                  <span>Programa ativo</span>
+                </label>
+                <button type="submit" class="btn btn-primary" id="btn-salvar-config" disabled>Salvar</button>
+              </div>
+              <p class="field-hint" style="margin:.5rem 0 0">É a parte da comissão da Love nos presentes do amigo que vai para quem indicou. A mudança aparece na hora na página "Indicar um amigo" dos anfitriões e muda o cálculo de todos os ganhos, inclusive os já mostrados.</p>
+              <p class="field-hint" id="config-atualizado" style="margin:.25rem 0 0"></p>
+            </form>
+          </section>
+
+          <section class="kpi-grid" id="kpi-grid"></section>
+
+          <!-- Movidos para a barra da tabela assim que o shell monta. -->
+          <div id="page-controls" hidden>
+            <input type="search" class="search-input" id="busca" placeholder="Pesquisar indicação...">
+            <select class="field-select" id="filtro-situacao" style="width:auto" aria-label="Situação">
+              <option value="">Todas as situações</option>
+              <option value="enviado">Convite enviado</option>
+              <option value="cadastrado">Criou a conta</option>
+            </select>
+          </div>
+
+          <section class="card table-card">
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr>
+                  <th>Quem indicou</th><th>E-mail indicado</th><th>Quem se cadastrou</th><th>Situação</th>
+                  <th>Indicado em</th><th>Cadastrou em</th><th class="col-numero">Presentes pagos</th>
+                  <th class="col-numero">Comissão da Love</th><th class="col-numero">Ganho de quem indicou</th>
+                </tr></thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="visao-indicacao" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/indicacoes.js?v=1"></script>
+</body>
+</html>

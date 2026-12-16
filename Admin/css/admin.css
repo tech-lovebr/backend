@@ -4997,3 +4997,16 @@ table.data tbody tr.no-hover.engine-conta-criada:hover td { background: #EEF8F1;
   body.sidebar-compacta .admin-sidebar .admin-nav-text,
   body.sidebar-compacta .admin-sidebar .perfil-textos { white-space: nowrap; }
 }
+
+/* Indicações: configuração do programa no topo e o interruptor (switch). */
+.indicacao-config { margin-bottom: 24px; }
+.indicacao-config-linha { display: flex; align-items: flex-end; gap: 1.25rem; flex-wrap: wrap; }
+.indicacao-config-linha .field { margin: 0; width: 220px; }
+.indicacao-config-linha .btn { margin-left: auto; }
+.interruptor { display: inline-flex; align-items: center; gap: .625rem; height: 40px; font-size: .875rem; color: #18181B; cursor: pointer; user-select: none; }
+.interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.interruptor-trilho { position: relative; width: 36px; height: 20px; border-radius: 999px; background: #E4E4E7; transition: background .15s ease; flex-shrink: 0; }
+.interruptor-trilho::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: transform .15s ease; }
+.interruptor input:checked + .interruptor-trilho { background: #181D24; }
+.interruptor input:checked + .interruptor-trilho::after { transform: translateX(16px); }
+.interruptor input:disabled + .interruptor-trilho { opacity: .5; }

@@ -460,6 +460,10 @@ html, body { background: #0C1824 !important; }
 #view-login#view-login#view-login .lg-cabeca :is(.lg-titulo, .lg-sub) { text-align: left !important; margin-left: 0 !important; margin-right: 0 !important; width: auto !important; max-width: none !important; }
 #view-login#view-login#view-login .lg-titulo, #view-login#view-login#view-login .lg-titulo :is(b, i) { color: #EAF1F8 !important; }
 #view-login#view-login#view-login .lg-titulo b { font-weight: 600 !important; }
+/* Celular: título e subtítulo centralizados (no computador ficam à esquerda). */
+@media (max-width: 768px) {
+  #view-login#view-login#view-login#view-login .lg-cabeca :is(.lg-titulo, .lg-sub) { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase-init.js?v=6"></script>

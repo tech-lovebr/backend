@@ -453,6 +453,10 @@ body.auth-completar #view-login#view-login #signup-titulo { white-space: nowrap;
 #view-login#view-login#view-login .lg-titulo b { font-weight: 600 !important; }
 /* Acessar a conta (painel de login daqui) no mesmo tamanho do login.html. */
 #view-login#view-login #auth-view-login .lg-titulo { font-size: clamp(32px, 3.1vw, 44px) !important; }
+/* Celular: título e subtítulo centralizados (no computador ficam à esquerda). */
+@media (max-width: 768px) {
+  #view-login#view-login#view-login#view-login .lg-cabeca :is(.lg-titulo, .lg-sub) { text-align: center !important; margin-left: auto !important; margin-right: auto !important; }
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/supabase-init.js?v=6"></script>

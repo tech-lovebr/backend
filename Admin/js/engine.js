@@ -1,7 +1,7 @@
 /* ==========================================================================
-   LOVE ADMIN — CRM › Lead Engine
-   Captura de leads de fornecedores em massa (Google Maps ou qualquer site)
-   pelo Apify, e a fila de prospecção do comercial.
+   LOVE ADMIN — CRM › Prospect Engine
+   Captura de prospects (fornecedores) em massa (Google Maps ou qualquer
+   site) pelo Apify, a fila de prospecção do comercial e os custos.
    - Nova captura: api/engine.js (acao criar) dispara o robô; o Apify avisa
      api/engine-webhook.js no fim e os leads caem em supplier_leads.
    - Leads nunca viram fornecedor sozinhos: o comercial convida (WhatsApp ou
@@ -46,6 +46,15 @@ let BUSCAS = [];
 let ABA_ENGINE = 'leads';
 let TEXTO_WHATSAPP = WHATSAPP_PADRAO;
 let ESPERA_BUSCAS = null;
+/** Limites e custos da captação (api/engine.js, acao config). */
+let CONFIG_ENGINE = { limite_mensal_usd: 10, max_por_captura: 200, custo_por_resultado_usd: { google_maps: 0.007, site: 0.005 }, gasto_mes_usd: null };
+const dolar = (v, casas = 2) => `US$ ${Number(v || 0).toFixed(casas).replace('.', ',')}`;
+/** Gasto do mês: o do servidor (conta as capturas rodando) ou a soma das capturas já carregadas. */
+function gastoDoMes() {
+  if (CONFIG_ENGINE.gasto_mes_usd != null) return CONFIG_ENGINE.gasto_mes_usd;
+  const inicio = new Date(); inicio.setDate(1); inicio.setHours(0, 0, 0, 0);
+  return BUSCAS.filter(b => new Date(b.created_at) >= inicio).reduce((t, b) => t + (Number(b.custo_usd) || 0), 0);
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
   if (!(await window.adminReady)) return;
@@ -60,12 +69,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     ABA_ENGINE = aba.dataset.aba;
     document.querySelectorAll('#abas-engine [data-aba]').forEach(a => a.classList.toggle('is-active', a === aba));
     document.getElementById('aba-leads').hidden = ABA_ENGINE !== 'leads';
-    document.getElementById('aba-buscas').hidden = ABA_ENGINE !== 'buscas';
+    document.getElementById('aba-custos').hidden = ABA_ENGINE !== 'custos';
   }));
 
   // Quem já criou a conta no Hub vira Convertido antes de montar a lista.
   try { await supabaseClient.rpc('engine_conciliar_leads'); } catch (e) { /* sem a migration 137 ainda */ }
-  await Promise.all([carregarLeads(), carregarBuscas(), carregarTextoWhatsApp()]);
+  await Promise.all([carregarLeads(), carregarBuscas(), carregarTextoWhatsApp(), carregarConfig()]);
   if (BUSCAS.some(emAndamento)) agendarAtualizacao();
 });
 
@@ -110,6 +119,11 @@ async function carregarLeads() {
 async function carregarBuscas() {
   const r = await safeSelect('scraping_jobs', '*', q => q.order('created_at', { ascending: false }).limit(200));
   BUSCAS = r.error ? [] : r.data;
+  renderBuscas();
+}
+
+async function carregarConfig() {
+  try { CONFIG_ENGINE = { ...CONFIG_ENGINE, ...(await chamarEngine({ acao: 'config' })) }; } catch (e) { /* fica a estimativa padrão */ }
   renderBuscas();
 }
 
@@ -213,10 +227,10 @@ function renderKpis() {
   const conta = f => formatNumber(LEADS.filter(f).length);
   const tile = (rotulo, valor, sub) => `<div class="kpi"><p class="kpi-label">${rotulo}</p><p class="kpi-value">${valor}</p><p class="kpi-sub">${sub}</p></div>`;
   document.getElementById('kpi-grid').innerHTML = [
-    tile('Leads', formatNumber(LEADS.length), `${conta(l => l.status === 'novo')} novos para contatar`),
-    tile('Com WhatsApp', conta(l => l.whatsapp), `${conta(l => l.email)} com e-mail`),
-    tile('Em conversa', conta(l => ['contatado', 'respondeu'].includes(l.status)), `${conta(l => l.status === 'respondeu')} responderam`),
-    tile('Convertidos', conta(l => l.status === 'convertido'), 'Criaram a conta no Hub')
+    tile('Prospects', formatNumber(LEADS.length), 'Capturados no total'),
+    tile('Para contatar', conta(l => l.status === 'novo'), 'Ainda sem contato'),
+    tile('Com WhatsApp', conta(l => l.whatsapp), 'Dá para chamar direto'),
+    tile('Com e-mail', conta(l => l.email), 'Recebem o convite por e-mail')
   ].join('');
 }
 
@@ -232,7 +246,7 @@ function renderLeads() {
   const lista = filtrarLeads();
   atualizarBadgeDeFiltros();
   if (!lista.length) {
-    return renderEmpty(tbody, 7, 'Nenhum lead', LEADS.length ? 'Nada encontrado com esses filtros.' : 'Use Nova captura para buscar fornecedores no Google Maps ou em um site.');
+    return renderEmpty(tbody, 7, 'Nenhum prospect', LEADS.length ? 'Nada encontrado com esses filtros.' : 'Use Nova captura para buscar fornecedores no Google Maps ou em um site.');
   }
   tbody.innerHTML = lista.slice(0, 1000).map(l => {
     const contato = [
@@ -249,7 +263,7 @@ function renderLeads() {
         <td>${nota}</td>
         <td>${escapeHtml(FONTES_ENGINE[l.fonte] || l.fonte)}</td>
         <td>
-          <select class="field-select engine-status" data-status aria-label="Status do lead">
+          <select class="field-select engine-status" data-status aria-label="Status do prospect">
             ${Object.entries(STATUS_LEAD).map(([v, [r]]) => `<option value="${v}" ${l.status === v ? 'selected' : ''}>${r}</option>`).join('')}
           </select>
         </td>
@@ -292,7 +306,7 @@ async function salvarLead(lead, mudou) {
 async function mudarStatus(lead, status) {
   const mudou = { status };
   if (status === 'contatado' && !lead.contatado_em) mudou.contatado_em = new Date().toISOString();
-  if (await salvarLead(lead, mudou)) toast(`Lead marcado como ${STATUS_LEAD[status][0]}`);
+  if (await salvarLead(lead, mudou)) toast(`Prospect marcado como ${STATUS_LEAD[status][0]}`);
   else renderLeads();
 }
 
@@ -330,8 +344,8 @@ async function enviarConvite(lead, botao) {
 
 function exportarLeads() {
   const lista = filtrarLeads();
-  if (!lista.length) return toast('Nenhum lead para exportar com os filtros atuais.');
-  exportarCSV('leads-fornecedores', [
+  if (!lista.length) return toast('Nenhum prospect para exportar com os filtros atuais.');
+  exportarCSV('prospects-fornecedores', [
     { titulo: 'Nome', valor: l => l.nome },
     { titulo: 'Categoria', valor: l => l.categoria || '' },
     { titulo: 'Telefone', valor: l => l.telefone || '' },
@@ -358,31 +372,59 @@ function descricaoDaBusca(b) {
   return { titulo: b.categoria || 'Busca', sub: [[b.cidade, b.estado].filter(Boolean).join(' / '), b.raio_km ? `raio de ${b.raio_km} km` : ''].filter(Boolean).join(' · ') };
 }
 
+/** Custos: o gasto do mês contra o limite e quanto custou cada captura. */
 function renderBuscas() {
+  renderAndamento();
+  const kpis = document.getElementById('kpi-custos');
+  const inicioDoMes = new Date(); inicioDoMes.setDate(1); inicioDoMes.setHours(0, 0, 0, 0);
+  const doMes = BUSCAS.filter(b => new Date(b.created_at) >= inicioDoMes);
+  const soma = lista => lista.reduce((t, b) => t + (Number(b.custo_usd) || 0), 0);
+  const gastoMes = gastoDoMes();
+  const limite = CONFIG_ENGINE.limite_mensal_usd;
+  const tile = (rotulo, valor, sub) => `<div class="kpi"><p class="kpi-label">${rotulo}</p><p class="kpi-value">${valor}</p><p class="kpi-sub">${sub}</p></div>`;
+  kpis.innerHTML = [
+    tile('Gasto no mês', dolar(gastoMes), `${formatNumber(doMes.length)} captura${doMes.length === 1 ? '' : 's'} este mês`),
+    tile('Limite do mês', dolar(limite), `Restam ${dolar(Math.max(0, limite - gastoMes))}`),
+    tile('Gasto total', dolar(soma(BUSCAS)), 'Desde a primeira captura'),
+    tile('Custo por prospect', (() => { const novos = BUSCAS.reduce((t, b) => t + (b.novos || 0), 0); return novos ? dolar(soma(BUSCAS) / novos, 3) : '—'; })(), 'Média das capturas')
+  ].join('');
+
   const tbody = document.getElementById('tbody-buscas');
-  if (!BUSCAS.length) return renderEmpty(tbody, 9, 'Nenhuma busca ainda', 'Use Nova captura para começar.');
+  if (!BUSCAS.length) return renderEmpty(tbody, 5, 'Nenhuma captura ainda', 'Use Nova captura para começar.');
   tbody.innerHTML = BUSCAS.map(b => {
     const [rotulo, classe] = STATUS_BUSCA[b.status] || [b.status, ''];
     const { titulo, sub } = descricaoDaBusca(b);
-    const numero = v => (b.status === 'concluido' ? formatNumber(v || 0) : '<span class="cell-muted">—</span>');
     return `
       <tr class="no-hover">
-        <td class="cell-strong">${escapeHtml(titulo)}<span class="cell-sub">${escapeHtml([sub, `até ${formatNumber(b.limite)} · ${formatDateTime(b.created_at)}`].filter(Boolean).join(' · '))}</span></td>
-        <td>${escapeHtml(FONTES_ENGINE[b.fonte] || b.fonte)}</td>
-        <td><span title="${escapeHtml(b.erro || '')}">${badge(rotulo, classe)}</span>${emAndamento(b) ? '<span class="engine-progresso" aria-hidden="true"></span>' : ''}${b.erro ? `<span class="cell-sub">${escapeHtml(b.erro.slice(0, 90))}</span>` : ''}</td>
-        <td class="col-numero">${numero(b.encontrados)}</td>
-        <td class="col-numero">${numero(b.novos)}</td>
-        <td class="col-numero">${numero(b.duplicados)}</td>
-        <td class="col-numero">${numero(b.ja_fornecedores)}</td>
-        <td>${b.custo_usd != null ? `US$ ${Number(b.custo_usd).toFixed(2).replace('.', ',')}` : '<span class="cell-muted">—</span>'}</td>
-        <td class="col-acoes">${['na_fila', 'rodando'].includes(b.status) ? `<button type="button" class="btn-texto" data-cancelar="${b.id}">Cancelar</button>` : ''}</td>
+        <td class="cell-strong">${escapeHtml(titulo)}${sub ? `<span class="cell-sub">${escapeHtml(sub)}</span>` : ''}</td>
+        <td class="cell-muted">${escapeHtml(formatDate(b.created_at))}</td>
+        <td><span title="${escapeHtml(b.erro || '')}">${badge(rotulo, classe)}</span></td>
+        <td class="col-numero">${b.status === 'concluido' ? formatNumber(b.novos || 0) : '<span class="cell-muted">—</span>'}</td>
+        <td class="col-numero">${b.custo_usd != null ? dolar(b.custo_usd) : '<span class="cell-muted">—</span>'}</td>
       </tr>`;
   }).join('');
-  tbody.querySelectorAll('[data-cancelar]').forEach(bt => bt.addEventListener('click', async () => {
-    if (!(await confirmar('Interromper esta busca? O que já foi capturado no Apify não é salvo.', { titulo: 'Cancelar busca', rotulo: 'Interromper' }))) return;
+}
+
+/** Acima dos prospects: captura rodando (com Cancelar) ou a última que deu erro. */
+function renderAndamento() {
+  const host = document.getElementById('capturas-andamento');
+  const rodando = BUSCAS.filter(emAndamento);
+  const ultima = BUSCAS[0];
+  const linhas = rodando.map(b => `
+    <div class="engine-aviso">
+      <span class="engine-progresso" aria-hidden="true"></span>
+      <span>Capturando <strong>${escapeHtml(descricaoDaBusca(b).titulo)}</strong>${descricaoDaBusca(b).sub ? ` em ${escapeHtml(descricaoDaBusca(b).sub)}` : ''}. Os prospects aparecem aqui quando terminar.</span>
+      ${['na_fila', 'rodando'].includes(b.status) ? `<button type="button" class="btn-texto" data-cancelar="${b.id}">Cancelar</button>` : ''}
+    </div>`);
+  if (!rodando.length && ultima && ultima.status === 'erro') {
+    linhas.push(`<div class="engine-aviso is-erro"><span>A última captura (${escapeHtml(descricaoDaBusca(ultima).titulo)}) não rodou: ${escapeHtml((ultima.erro || '').slice(0, 140))}</span></div>`);
+  }
+  host.innerHTML = linhas.join('');
+  host.querySelectorAll('[data-cancelar]').forEach(bt => bt.addEventListener('click', async () => {
+    if (!(await confirmar('Interromper esta captura? O que já foi capturado no Apify não é salvo.', { titulo: 'Cancelar captura', rotulo: 'Interromper' }))) return;
     try {
       await chamarEngine({ acao: 'cancelar', id: bt.dataset.cancelar });
-      toast('Busca cancelada');
+      toast('Captura cancelada');
       await carregarBuscas();
     } catch (e) { toast(e.message); }
   }));
@@ -395,7 +437,7 @@ function renderBuscas() {
 function abrirNovaCaptura() {
   document.getElementById('abas-engine').hidden = true;
   document.getElementById('aba-leads').hidden = true;
-  document.getElementById('aba-buscas').hidden = true;
+  document.getElementById('aba-custos').hidden = true;
   document.getElementById('header-actions').hidden = true;
 
   const cabecalho = document.querySelector('.header-bar-titulo');
@@ -427,15 +469,15 @@ function abrirNovaCaptura() {
 
         <label class="field">
           <span class="field-label">Categoria</span>
-          <input class="field-input" name="categoria" list="engine-categorias" placeholder="Ex.: Buffet" maxlength="80">
+          <input class="field-input" name="categoria" list="engine-categorias" maxlength="80">
           <datalist id="engine-categorias">${CATEGORIAS_ENGINE.map(c => `<option value="${c}">`).join('')}</datalist>
-          <span class="field-hint" data-so="site" hidden>Opcional: fica gravada nos leads deste site.</span>
+          <span class="field-hint" data-so="site" hidden>Opcional: fica gravada nos prospects deste site.</span>
         </label>
 
         <div class="field-row">
           <label class="field">
             <span class="field-label">Cidade</span>
-            <input class="field-input" name="cidade" placeholder="Ex.: Campinas" maxlength="80">
+            <input class="field-input" name="cidade" maxlength="80">
           </label>
           <label class="field">
             <span class="field-label">Estado</span>
@@ -446,15 +488,17 @@ function abrirNovaCaptura() {
         <div class="field-row">
           <label class="field" data-so="google_maps">
             <span class="field-label">Raio (km)</span>
-            <input class="field-input" name="raio_km" type="number" min="1" max="200" placeholder="Só a cidade">
+            <input class="field-input" name="raio_km" type="number" min="1" max="200">
+            <span class="field-hint">Vazio busca só na cidade.</span>
           </label>
           <label class="field">
             <span class="field-label" data-rotulo-limite>Limite de resultados</span>
-            <input class="field-input" name="limite" type="number" min="1" max="1000" value="100">
+            <input class="field-input" name="limite" type="number" min="1" max="${CONFIG_ENGINE.max_por_captura}" value="50">
+            <span class="field-hint">Máximo de ${formatNumber(CONFIG_ENGINE.max_por_captura)} por captura.</span>
           </label>
         </div>
 
-        <p class="field-hint" data-aviso-custo>O Apify cobra por resultado capturado. Comece com um limite pequeno para testar.</p>
+        <div class="engine-custo" data-aviso-custo></div>
 
         <div class="layout-email-acoes">
           <button type="button" class="btn-texto" id="btn-cancelar-captura">Cancelar</button>
@@ -470,8 +514,22 @@ function abrirNovaCaptura() {
     form.querySelectorAll('[data-so]').forEach(el => { el.hidden = el.dataset.so !== fonte; });
     form.querySelector('[data-rotulo-limite]').textContent = fonte === 'site' ? 'Limite de páginas' : 'Limite de resultados';
   };
-  form.querySelectorAll('[data-fonte]').forEach(b => b.addEventListener('click', () => { fonte = b.dataset.fonte; mostrarCampos(); }));
+  // Quanto esta captura pode custar, e quanto do limite do mês já foi usado.
+  const mostrarCusto = () => {
+    const limite = Math.min(CONFIG_ENGINE.max_por_captura, Math.max(0, Number(form.limite.value) || 0));
+    const estimado = limite * (CONFIG_ENGINE.custo_por_resultado_usd[fonte] || 0);
+    const gasto = gastoDoMes();
+    const teto = CONFIG_ENGINE.limite_mensal_usd;
+    const passa = gasto + estimado > teto;
+    form.querySelector('[data-aviso-custo]').innerHTML = `
+      <span>Custo estimado desta captura: <strong>até ${dolar(estimado)}</strong></span>
+      <span class="${passa ? 'is-erro' : 'cell-muted'}">Gasto no mês: ${dolar(gasto)} de ${dolar(teto)}${passa ? ' · passa do limite, diminua os resultados' : ''}</span>`;
+    document.getElementById('btn-iniciar').disabled = passa || !limite;
+  };
+  form.limite.addEventListener('input', mostrarCusto);
+  form.querySelectorAll('[data-fonte]').forEach(b => b.addEventListener('click', () => { fonte = b.dataset.fonte; mostrarCampos(); mostrarCusto(); }));
   mostrarCampos();
+  mostrarCusto();
 
   const fechar = () => {
     visao.hidden = true;
@@ -494,7 +552,7 @@ function abrirNovaCaptura() {
       estado: form.estado.value,
       raio_km: fonte === 'google_maps' ? Number(form.raio_km.value) || null : null,
       site_url: fonte === 'site' ? form.site_url.value.trim() : null,
-      limite: Number(form.limite.value) || 100
+      limite: Number(form.limite.value) || 50
     };
     if (fonte === 'google_maps' && !dados.categoria) return toast('Informe a categoria');
     if (fonte === 'google_maps' && !dados.cidade) return toast('Informe a cidade');
@@ -505,10 +563,10 @@ function abrirNovaCaptura() {
     botao.textContent = 'Iniciando...';
     try {
       const r = await chamarEngine(dados);
-      toast(r.job?.status === 'erro' ? `Não foi possível iniciar: ${r.job.erro}` : 'Captura iniciada. Os leads aparecem quando ela terminar.');
+      toast(r.job?.status === 'erro' ? `Não foi possível iniciar: ${r.job.erro}` : 'Captura iniciada. Os prospects aparecem quando ela terminar.');
       fechar();
-      document.querySelector('#abas-engine [data-aba="buscas"]').click();
-      await carregarBuscas();
+      document.querySelector('#abas-engine [data-aba="leads"]').click();
+      await Promise.all([carregarBuscas(), carregarConfig()]);
       if (BUSCAS.some(emAndamento)) agendarAtualizacao();
     } catch (err) {
       toast(err.message);

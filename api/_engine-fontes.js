@@ -23,6 +23,8 @@ const FONTES = {
   google_maps: {
     nome: "Google Maps",
     ator: "compass/crawler-google-places",
+    // Estimativa por lugar capturado com os contatos do site (preço do robô no Apify).
+    custoPorResultadoUsd: 0.007,
     async entrada(job) {
       const local = [job.cidade, job.estado, "Brasil"].filter(Boolean).join(", ");
       const e = {
@@ -68,6 +70,8 @@ const FONTES = {
   site: {
     nome: "Site",
     ator: "vdrmota/contact-info-scraper",
+    // Estimativa por página visitada (o robô cobra pelo processamento).
+    custoPorResultadoUsd: 0.005,
     async entrada(job) {
       return {
         startUrls: [{ url: job.site_url }],

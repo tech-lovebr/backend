@@ -1,16 +1,40 @@
-// Vercel Serverless Function — CRM › Lead Engine (captura de leads).
+// Vercel Serverless Function — CRM › Prospect Engine (captura de prospects).
 // Endpoint: POST /api/engine   Header: Authorization: Bearer <access_token de um admin>
 //
 // Ações (campo "acao" no corpo):
 //   criar     { fonte, categoria, cidade, estado, raio_km, site_url, limite }
 //             grava a busca em scraping_jobs e dispara o robô no Apify; o Apify
 //             avisa /api/engine-webhook quando termina.
+//   config    limites e custos (o Admin mostra a estimativa antes de capturar).
 //   atualizar confere as buscas em andamento (reserva se o aviso se perder).
 //   cancelar  { id } interrompe a execução no Apify.
 //   email     { lead_id } envia o e-mail de prospecção (template editável
 //             "Prospecção: convite para fornecedor") e marca Contatado.
 //
-// Variáveis: APIFY_TOKEN; ENGINE_WEBHOOK_SECRET (assina o endereço do webhook).
+// Variáveis: APIFY_TOKEN; ENGINE_WEBHOOK_SECRET (assina o endereço do webhook);
+// ENGINE_LIMITE_MENSAL_USD (opcional, teto de gasto no Apify por mês; padrão 10).
+
+/* Limites da captação: no máximo MAX_POR_CAPTURA resultados por busca e um
+   teto de gasto por mês. O custo real vem do Apify no fim de cada busca
+   (scraping_jobs.custo_usd); para a busca nova vale a estimativa da fonte. */
+const MAX_POR_CAPTURA = 200;
+const limiteMensal = () => Number(process.env.ENGINE_LIMITE_MENSAL_USD) || 10;
+const estimativa = job => (FONTES[job.fonte]?.custoPorResultadoUsd || 0) * (job.limite || 0);
+
+async function gastoDoMes(db) {
+  const inicio = new Date(); inicio.setUTCDate(1); inicio.setUTCHours(0, 0, 0, 0);
+  const { data } = await db.from("scraping_jobs").select("fonte, limite, status, custo_usd").gte("created_at", inicio.toISOString());
+  // Busca ainda rodando conta pela estimativa, para duas buscas seguidas não passarem do teto.
+  return (data || []).reduce((t, j) => t + (j.custo_usd != null ? Number(j.custo_usd) : ["na_fila", "rodando", "processando"].includes(j.status) ? estimativa(j) : 0), 0);
+}
+
+function config() {
+  return { status: 200, json: {
+    limite_mensal_usd: limiteMensal(),
+    max_por_captura: MAX_POR_CAPTURA,
+    custo_por_resultado_usd: Object.fromEntries(Object.entries(FONTES).map(([k, f]) => [k, f.custoPorResultadoUsd || 0])),
+  } };
+}
 
 const crypto = require("crypto");
 const { supabaseAdmin, enviarEmail } = require("./_ses");
@@ -64,7 +88,7 @@ async function criar(db, admin, corpo) {
     estado: texto(corpo.estado, 2) && texto(corpo.estado, 2).toUpperCase(),
     raio_km: corpo.raio_km ? Math.min(200, Math.max(1, Math.round(Number(corpo.raio_km)) || 0)) || null : null,
     site_url: texto(corpo.site_url, 500),
-    limite: Math.min(1000, Math.max(1, Math.round(Number(corpo.limite)) || 100)),
+    limite: Math.min(MAX_POR_CAPTURA, Math.max(1, Math.round(Number(corpo.limite)) || 50)),
     criado_por: admin.id,
   };
   if (job.fonte === "google_maps" && (!job.categoria || !job.cidade)) return { status: 400, json: { error: "Informe a categoria e a cidade" } };
@@ -74,6 +98,13 @@ async function criar(db, admin, corpo) {
       if (!/\./.test(u.hostname)) throw new Error();
       job.site_url = u.href;
     } catch (_) { return { status: 400, json: { error: "Endereço do site inválido" } }; }
+  }
+
+  const gasto = await gastoDoMes(db);
+  const teto = limiteMensal();
+  if (gasto + estimativa(job) > teto) {
+    const us = v => `US$ ${v.toFixed(2).replace(".", ",")}`;
+    return { status: 400, json: { error: `Passa do limite do mês (${us(teto)}): já foram ${us(gasto)} e esta captura custa até ${us(estimativa(job))}. Diminua o limite de resultados.` } };
   }
 
   const { data: criado, error } = await db.from("scraping_jobs").insert(job).select("*").single();
@@ -155,7 +186,7 @@ module.exports = async (req, res) => {
     if (!admin || admin.active === false) return res.status(403).json({ error: "Acesso só para admins" });
 
     const corpo = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const acoes = { criar: () => criar(db, admin, corpo), atualizar: () => atualizar(db), cancelar: () => cancelar(db, corpo), email: () => email(db, corpo) };
+    const acoes = { config: async () => { const r = config(); r.json.gasto_mes_usd = await gastoDoMes(db); return r; }, criar: () => criar(db, admin, corpo), atualizar: () => atualizar(db), cancelar: () => cancelar(db, corpo), email: () => email(db, corpo) };
     const acao = acoes[corpo.acao];
     if (!acao) return res.status(400).json({ error: "Ação desconhecida" });
     const r = await acao();

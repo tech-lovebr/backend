@@ -13,7 +13,7 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lead Engine | Administrador | Love</title>
+  <title>Prospect Engine | Administrador | Love</title>
   <meta name="theme-color" content="#183b54">
   <meta name="robots" content="noindex, nofollow">
 
@@ -27,15 +27,15 @@
   <link rel="preconnect" href="https://love.com.br" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/admin.css?v=188">
+  <link rel="stylesheet" href="css/admin.css?v=189">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/mock.js"></script>
   <script src="js/carregamento.js?v=3"></script>
   <script src="js/supabase-init.js"></script>
   <script src="js/utils.js?v=17"></script>
-  <script src="js/shell.js?v=101"></script>
+  <script src="js/shell.js?v=102"></script>
 </head>
-<body data-page="engine" data-title="Lead Engine">
+<body data-page="engine" data-title="Prospect Engine">
 
   <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar"></aside>
@@ -45,17 +45,18 @@
       <header class="admin-topbar" id="admin-topbar"></header>
       <main class="admin-content">
 
-        <nav class="conteudo-tabs" id="abas-engine" aria-label="Lead Engine">
-          <button type="button" class="conteudo-tab is-active" data-aba="leads">Leads</button>
-          <button type="button" class="conteudo-tab" data-aba="buscas">Buscas</button>
+        <nav class="conteudo-tabs" id="abas-engine" aria-label="Prospect Engine">
+          <button type="button" class="conteudo-tab is-active" data-aba="leads">Prospects</button>
+          <button type="button" class="conteudo-tab" data-aba="custos">Custos</button>
         </nav>
 
         <div id="aba-leads">
           <section class="kpi-grid" id="kpi-grid"></section>
+          <div id="capturas-andamento"></div>
 
           <!-- Movidos para a barra da tabela assim que o shell monta. -->
           <div id="page-controls" hidden>
-            <input type="search" class="search-input" id="busca" placeholder="Pesquisar leads...">
+            <input type="search" class="search-input" id="busca" placeholder="Pesquisar prospects...">
 
             <div class="filtro-wrap">
               <button type="button" class="btn btn-ghost" id="btn-filtros" aria-expanded="false">
@@ -98,18 +99,19 @@
           <section class="card table-card">
             <div class="table-wrap">
               <table class="data linhas-estaticas">
-                <thead><tr><th>Lead</th><th>Contato</th><th>Cidade</th><th>Avaliação</th><th>Fonte</th><th>Status</th><th class="col-acoes">Ações</th></tr></thead>
+                <thead><tr><th>Prospect</th><th>Contato</th><th>Cidade</th><th>Avaliação</th><th>Fonte</th><th>Status</th><th class="col-acoes">Ações</th></tr></thead>
                 <tbody id="tbody-leads"></tbody>
               </table>
             </div>
           </section>
         </div>
 
-        <div id="aba-buscas" hidden>
+        <div id="aba-custos" hidden>
+          <section class="kpi-grid" id="kpi-custos"></section>
           <section class="card table-card">
             <div class="table-wrap">
               <table class="data linhas-estaticas">
-                <thead><tr><th>Busca</th><th>Fonte</th><th>Status</th><th class="col-numero">Encontrados</th><th class="col-numero">Novos</th><th class="col-numero">Duplicados</th><th class="col-numero">Já fornecedores</th><th>Custo</th><th class="col-acoes"></th></tr></thead>
+                <thead><tr><th>Captura</th><th>Data</th><th>Status</th><th class="col-numero">Prospects novos</th><th class="col-numero">Custo</th></tr></thead>
                 <tbody id="tbody-buscas"></tbody>
               </table>
             </div>
@@ -121,6 +123,6 @@
     </div>
   </div>
 
-  <script src="js/engine.js?v=2"></script>
+  <script src="js/engine.js?v=3"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LOVE ADMIN — CRM › Indicações (programa Indicar um amigo dos anfitriões)
+   LOVE ADMIN — CRM › Afiliados (programa Indicar um amigo dos anfitriões)
    - Configuração: afiliados_config (uma linha, id = 1): a % que quem indicou
      ganha sobre a comissão da Love nos presentes do amigo, e liga/desliga.
      A página /indicar-amigo dos anfitriões lê dali, então muda na hora.
@@ -75,7 +75,7 @@ function ligarConfig() {
     if (ativo !== !!CONFIG.ativo) linhas.push(`Programa: de ${CONFIG.ativo ? 'ativo' : 'desligado'} para ${ativo ? 'ativo' : 'desligado'}.`);
     if (!linhas.length) return;
     const ok = await confirmar(`${linhas.join(' ')} A página "Indicar um amigo" dos anfitriões muda na hora e todos os ganhos passam a ser calculados com o valor novo.`,
-      { titulo: 'Salvar indicações', rotulo: 'Salvar' });
+      { titulo: 'Salvar afiliados', rotulo: 'Salvar' });
     if (!ok) return;
 
     botao.disabled = true;
@@ -88,7 +88,7 @@ function ligarConfig() {
       botao.disabled = false;
       return;
     }
-    toast('Indicações salvas');
+    toast('Afiliados salvos');
     await Promise.all([carregarConfig(), carregarIndicacoes()]); // o ganho usa a % nova
   });
 }

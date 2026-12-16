@@ -12,13 +12,16 @@
 const API_ENGINE = 'https://love.com.br/api/engine';
 
 const FONTES_ENGINE = { google_maps: 'Google Maps', site: 'Site' };
+/* Conta criada (convertido) é automática: engine_conciliar_leads() marca
+   quando há no Hub um fornecedor com o mesmo nome, e-mail, telefone ou CNPJ. */
 const STATUS_LEAD = {
-  novo: ['Novo', 'badge-info'],
-  contatado: ['Contatado', 'badge-warning'],
+  novo: ['Novo', ''],
+  contatado: ['Em contato', 'badge-info'],
   respondeu: ['Respondeu', 'badge-warning'],
-  convertido: ['Convertido', 'badge-success'],
-  descartado: ['Descartado', '']
+  convertido: ['Conta criada', 'badge-success']
 };
+/** Só entra quem dá para chamar: WhatsApp ou Instagram (o resto nem é capturado). */
+const temContato = l => l.whatsapp || l.instagram;
 const STATUS_BUSCA = {
   na_fila: ['Na fila', ''],
   rodando: ['Capturando', 'badge-info'],
@@ -116,7 +119,7 @@ async function chamarEngine(corpo) {
 }
 
 async function carregarLeads() {
-  renderLoading(document.getElementById('tbody-leads'), 7);
+  renderLoading(document.getElementById('tbody-leads'), 6);
   const todos = [];
   for (let de = 0; de < 20000; de += 1000) {
     const r = await safeSelect('supplier_leads', '*', q => {
@@ -126,14 +129,14 @@ async function carregarLeads() {
     if (r.error) {
       LEADS = [];
       renderKpis();
-      renderEmpty(document.getElementById('tbody-leads'), 7, 'Banco ainda não está preparado',
+      renderEmpty(document.getElementById('tbody-leads'), 6, 'Banco ainda não está preparado',
         'Rode supabase/migrations/137_engine_leads.sql no SQL Editor do Supabase.');
       return;
     }
     todos.push(...r.data);
     if (r.data.length < 1000) break;
   }
-  LEADS = todos;
+  LEADS = todos.filter(l => temContato(l) && l.status !== 'descartado');
   preencherFiltros();
   renderKpis();
   renderLeads();
@@ -273,26 +276,28 @@ function renderLeads() {
   atualizarBadgeDeFiltros();
   if (!lista.length) {
     document.getElementById('paginacao-leads').hidden = true;
-    return renderEmpty(tbody, 7, 'Nenhum prospect', LEADS.length ? 'Nada encontrado com esses filtros.' : 'Use Nova captura para buscar fornecedores no Google Maps ou em um site.');
+    return renderEmpty(tbody, 6, 'Nenhum prospect', LEADS.length ? 'Nada encontrado com esses filtros.' : 'Use Nova captura para buscar fornecedores no Google Maps ou em um site.');
   }
   tbody.innerHTML = paginar(lista, 'leads', renderLeads).map(l => {
     const contato = [
-      l.telefone ? `<span>${escapeHtml(telefoneBonito(l.telefone))}${l.whatsapp ? ' <span class="engine-tag">WhatsApp</span>' : ''}</span>` : '',
+      l.telefone && l.whatsapp
+        ? `<a href="https://wa.me/${escapeHtml(String(l.telefone).replace(/\D/g, ''))}" target="_blank" rel="noopener" class="engine-whatsapp" data-whatsapp-link title="Abrir conversa no WhatsApp">${ICONE.whatsapp}${escapeHtml(telefoneBonito(l.telefone))}</a>`
+        : l.telefone ? `<span>${escapeHtml(telefoneBonito(l.telefone))}</span>` : '',
       l.email ? `<span class="cell-sub">${escapeHtml(l.email)}</span>` : '',
-      l.instagram ? `<span class="cell-sub">${escapeHtml(l.instagram)}</span>` : ''
+      l.instagram ? `<a class="cell-sub engine-instagram" href="https://instagram.com/${escapeHtml(String(l.instagram).replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, ''))}" target="_blank" rel="noopener">${escapeHtml(l.instagram)}</a>` : ''
     ].filter(Boolean).join('') || '<span class="cell-muted">—</span>';
-    const nota = l.nota != null ? `${String(l.nota).replace('.', ',')} ★<span class="cell-sub">${formatNumber(l.avaliacoes || 0)} avaliações</span>` : '<span class="cell-muted">—</span>';
     return `
-      <tr class="no-hover" data-lead="${l.id}">
+      <tr class="no-hover ${l.status === 'convertido' ? 'engine-conta-criada' : ''}" data-lead="${l.id}">
         <td class="cell-strong">${escapeHtml(l.nome)}${l.categoria ? `<span class="cell-sub">${escapeHtml(l.categoria)}</span>` : ''}</td>
         <td>${contato}</td>
         <td>${cidadeUf(l) ? escapeHtml(cidadeUf(l)) : '<span class="cell-muted">—</span>'}</td>
-        <td>${nota}</td>
         <td>${escapeHtml(FONTES_ENGINE[l.fonte] || l.fonte)}</td>
         <td>
-          <select class="field-select engine-status" data-status aria-label="Status do prospect">
-            ${Object.entries(STATUS_LEAD).map(([v, [r]]) => `<option value="${v}" ${l.status === v ? 'selected' : ''}>${r}</option>`).join('')}
-          </select>
+          ${l.status === 'convertido'
+            ? badge(STATUS_LEAD.convertido[0], STATUS_LEAD.convertido[1])
+            : `<select class="field-select engine-status is-${l.status}" data-status aria-label="Status do prospect">
+            ${Object.entries(STATUS_LEAD).filter(([v]) => v !== 'convertido').map(([v, [r]]) => `<option value="${v}" ${l.status === v ? 'selected' : ''}>${r}</option>`).join('')}
+          </select>`}
         </td>
         <td class="col-acoes"><div class="engine-acoes">
           ${l.telefone ? `<button type="button" class="btn-icone-linha" data-whatsapp title="Abrir WhatsApp com a mensagem de convite" aria-label="WhatsApp">${ICONE.whatsapp}</button>` : ''}
@@ -305,7 +310,11 @@ function renderLeads() {
 
   tbody.querySelectorAll('[data-lead]').forEach(tr => {
     const lead = LEADS.find(x => x.id === tr.dataset.lead);
-    tr.querySelector('[data-status]').addEventListener('change', e => mudarStatus(lead, e.target.value));
+    tr.querySelector('[data-status]')?.addEventListener('change', e => mudarStatus(lead, e.target.value));
+    // O número abre a conversa direto; o primeiro contato marca Em contato.
+    tr.querySelector('[data-whatsapp-link]')?.addEventListener('click', async () => {
+      if (lead.status === 'novo') { await salvarLead(lead, { status: 'contatado', contatado_em: new Date().toISOString() }); renderLeads(); }
+    });
     tr.querySelector('[data-whatsapp]')?.addEventListener('click', () => abrirWhatsApp(lead));
     tr.querySelector('[data-email]')?.addEventListener('click', e => enviarConvite(lead, e.currentTarget));
     tr.querySelector('[data-copiar]')?.addEventListener('click', () => {
@@ -383,8 +392,6 @@ function exportarLeads() {
     { titulo: 'Endereço', valor: l => l.endereco || '' },
     { titulo: 'Cidade', valor: l => l.cidade || '' },
     { titulo: 'UF', valor: l => l.estado || '' },
-    { titulo: 'Nota', valor: l => (l.nota != null ? String(l.nota).replace('.', ',') : '') },
-    { titulo: 'Avaliações', valor: l => l.avaliacoes ?? '' },
     { titulo: 'Fonte', valor: l => FONTES_ENGINE[l.fonte] || l.fonte },
     { titulo: 'Status', valor: l => STATUS_LEAD[l.status]?.[0] || l.status },
     { titulo: 'Origem', valor: l => l.origem_url },

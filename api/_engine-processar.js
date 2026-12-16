@@ -111,7 +111,9 @@ async function processarJob(db, job) {
     const itens = await lerItens(exec.defaultDatasetId, Math.max(job.limite * 3, 100));
     const leads = itens.map(i => fonte.lead(i, job)).filter(Boolean)
       .map(l => ({ ...l, job_id: job.id, fonte: job.fonte }));
-    const { novos, duplicados, jaFornecedores } = separar(leads, await chavesExistentes(db, leads));
+    // Só vira prospect quem tem WhatsApp ou Instagram: sem um dos dois não há como chamar.
+    const comContato = leads.filter(l => l.whatsapp || l.instagram);
+    const { novos, duplicados, jaFornecedores } = separar(comContato, await chavesExistentes(db, comContato));
 
     for (const p of pedacos(novos, 200)) {
       const { error } = await db.from("supplier_leads").upsert(p, { onConflict: "origem_url", ignoreDuplicates: true });

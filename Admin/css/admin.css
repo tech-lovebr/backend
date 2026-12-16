@@ -4957,3 +4957,15 @@ th.col-er, td.col-er { width: 1%; white-space: nowrap; text-align: center; }
 .engine-col-data { width: 130px; }
 .engine-col-status { width: 140px; }
 .engine-col-num { width: 110px; }
+
+/* Prospects: WhatsApp clicável, status com cor e linha verde-clara para quem já criou a conta. */
+.engine-whatsapp { display: inline-flex; align-items: center; gap: 6px; color: #15803D; font-weight: 500; text-decoration: none; }
+.engine-whatsapp svg { width: 16px; height: 16px; }
+.engine-whatsapp:hover { text-decoration: underline; }
+.engine-instagram { color: #71717A; text-decoration: none; }
+.engine-instagram:hover { color: #181D24; text-decoration: underline; }
+.engine-status.is-novo { background: rgba(24,59,84,.06); color: #3F3F46; }
+.engine-status.is-contatado { background: var(--info-bg, #E8F0FB); color: var(--info, #1D4ED8); }
+.engine-status.is-respondeu { background: var(--warning-bg, #FEF6D8); color: var(--warning, #A16207); }
+table.data tbody tr.no-hover.engine-conta-criada td,
+table.data tbody tr.no-hover.engine-conta-criada:hover td { background: #EEF8F1; }

@@ -11,6 +11,8 @@
 //     serviço (SES, SNS, impostos). O usuário IAM precisa de ce:GetCostAndUsage.
 //   - Asaas (pagamentos): taxas lançadas no extrato da conta principal
 //     (api/_asaas-taxas.js). No sandbox as taxas são de teste e não somam.
+//   - Apify (prospecção): o que cada captura do Prospect Engine custou
+//     (scraping_jobs.custo_usd, informado pelo Apify no fim de cada execução).
 // E a cotação do dia (USD e EUR em reais) para converter tudo.
 //
 // Variáveis de ambiente:
@@ -456,6 +458,27 @@ async function custoAsaas(meses) {
   }
 }
 
+/* -------------------------------------------------------------- Apify */
+
+/** Capturas do Prospect Engine, somadas por mês. Sempre lido na hora (fora do cache). */
+async function custoApify(meses, db) {
+  const base = { fonte: "apify", nome: "Apify", categoria: "Prospecção", tipo: "recorrente", moeda: "USD" };
+  try {
+    const { data, error } = await db.from("scraping_jobs").select("custo_usd, created_at").gte("created_at", `${meses[0]}-01`).not("custo_usd", "is", null);
+    if (error) throw new Error(error.message);
+    const porMes = mesesZerados(meses);
+    const capturas = mesesZerados(meses);
+    (data || []).forEach(j => {
+      const m = String(j.created_at).slice(0, 7);
+      if (m in porMes) { porMes[m] = Math.round((porMes[m] + Number(j.custo_usd || 0)) * 10000) / 10000; capturas[m] += 1; }
+    });
+    const atual = capturas[meses[meses.length - 1]];
+    return { ...base, status: "ativo", detalhe: atual ? `${atual} captura${atual === 1 ? "" : "s"} no Prospect Engine este mês` : "Nenhuma captura este mês", meses: porMes };
+  } catch (e) {
+    return { ...base, status: "erro", erro: String(e.message || e), meses: mesesZerados(meses) };
+  }
+}
+
 /* ------------------------------------------------------------ Handler */
 
 module.exports = async (req, res) => {
@@ -483,15 +506,19 @@ async function responder(req, res, token) {
   if (!admin || admin.active === false) return res.status(403).json({ error: "Acesso só para admins" });
 
   const forcar = String(req.query?.atualizar || "") === "1";
-  if (!forcar && CACHE && Date.now() - CACHE.em < VALIDADE_CACHE) return res.status(200).json(CACHE.dados);
+  if (!forcar && CACHE && Date.now() - CACHE.em < VALIDADE_CACHE) {
+    // O Apify vem do nosso banco: entra sempre atualizado, mesmo com o resto em cache.
+    const apify = await custoApify(CACHE.dados.meses, supabase);
+    return res.status(200).json({ ...CACHE.dados, itens: [...CACHE.dados.itens, apify] });
+  }
 
   const meses = ultimosMeses();
-  const [taxas, vercel, supa, aws, pagamentos] = await Promise.all([
-    cotacoes(), custoVercel(meses), custoSupabase(meses), custoAws(meses), custoAsaas(meses)
+  const [taxas, vercel, supa, aws, pagamentos, apify] = await Promise.all([
+    cotacoes(), custoVercel(meses), custoSupabase(meses), custoAws(meses), custoAsaas(meses), custoApify(meses, supabase)
   ]);
 
   const dados = { meses, cotacoes: taxas, itens: [vercel, supa, aws, pagamentos], atualizado_em: new Date().toISOString() };
   // Com alguma integração em erro, não guarda: a próxima consulta tenta de novo.
   if (!dados.itens.some(i => i.status === "erro")) CACHE = { em: Date.now(), dados };
-  return res.status(200).json(dados);
+  return res.status(200).json({ ...dados, itens: [...dados.itens, apify] });
 }

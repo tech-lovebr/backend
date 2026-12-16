@@ -4954,3 +4954,6 @@ th.col-er, td.col-er { width: 1%; white-space: nowrap; text-align: center; }
 .engine-aviso.is-erro { background: #FFF6E5; color: #8A5A00; }
 .engine-custo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 12px 14px; border-radius: var(--radius-control); background: rgba(24,59,84,.06); font-size: .8125rem; color: #18181B; margin-bottom: 1rem; }
 .engine-custo .is-erro { color: #B45309; font-weight: 500; }
+.engine-col-data { width: 130px; }
+.engine-col-status { width: 140px; }
+.engine-col-num { width: 110px; }

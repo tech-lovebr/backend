@@ -46,6 +46,29 @@ let BUSCAS = [];
 let ABA_ENGINE = 'leads';
 let TEXTO_WHATSAPP = WHATSAPP_PADRAO;
 let ESPERA_BUSCAS = null;
+const POR_PAGINA = 20;
+const PAGINA = { leads: 1, buscas: 1 };
+
+/** Paginação embaixo da tabela (mesmo visual de Últimos cadastros). */
+function paginar(lista, qual, desenhar) {
+  const host = document.getElementById(`paginacao-${qual}`);
+  const total = lista.length;
+  const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  PAGINA[qual] = Math.min(Math.max(PAGINA[qual], 1), paginas);
+  const inicio = (PAGINA[qual] - 1) * POR_PAGINA;
+  const pagina = lista.slice(inicio, inicio + POR_PAGINA);
+  host.hidden = !total;
+  const seta = (destino, desativada, rotulo, d) => `<button type="button" class="btn btn-ghost btn-sm paginacao-seta" data-pagina="${destino}" ${desativada ? 'disabled' : ''} aria-label="${rotulo}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="${d}" /></svg></button>`;
+  host.innerHTML = total ? `
+    <span class="paginacao-contagem">${formatNumber(inicio + 1)}–${formatNumber(inicio + pagina.length)} de ${formatNumber(total)}</span>
+    <div class="paginacao-botoes">
+      ${seta(PAGINA[qual] - 1, PAGINA[qual] === 1, 'Página anterior', 'M15 6l-6 6l6 6')}
+      <span class="paginacao-atual">${PAGINA[qual]} de ${paginas}</span>
+      ${seta(PAGINA[qual] + 1, PAGINA[qual] === paginas, 'Próxima página', 'M9 6l6 6l-6 6')}
+    </div>` : '';
+  host.querySelectorAll('[data-pagina]').forEach(b => b.addEventListener('click', () => { PAGINA[qual] = Number(b.dataset.pagina); desenhar(); }));
+  return pagina;
+}
 /** Limites e custos da captação (api/engine.js, acao config). */
 let CONFIG_ENGINE = { limite_mensal_usd: 10, max_por_captura: 200, custo_por_resultado_usd: { google_maps: 0.007, site: 0.005 }, gasto_mes_usd: null };
 const dolar = (v, casas = 2) => `US$ ${Number(v || 0).toFixed(casas).replace('.', ',')}`;
@@ -156,6 +179,8 @@ async function atualizarBuscas(manual) {
   }
   await carregarBuscas();
   const depois = BUSCAS.filter(emAndamento).length;
+  // Captura que terminou já tem custo: Operacional › Custos busca de novo.
+  if (depois < antes) { try { localStorage.removeItem(CHAVE_CUSTOS_API); } catch (e) { /* ignora */ } }
   if (manual || depois < antes) {
     try { await supabaseClient.rpc('engine_conciliar_leads'); } catch (e) { /* ignora */ }
     await carregarLeads();
@@ -180,8 +205,9 @@ function ligarFiltros() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
 
   const ids = ['filtro-status', 'filtro-categoria', 'filtro-cidade', 'filtro-fonte', 'filtro-contato'];
-  ids.forEach(id => document.getElementById(id).addEventListener('change', renderLeads));
-  document.getElementById('busca').addEventListener('input', renderLeads);
+  const doInicio = () => { PAGINA.leads = 1; renderLeads(); };
+  ids.forEach(id => document.getElementById(id).addEventListener('change', doInicio));
+  document.getElementById('busca').addEventListener('input', doInicio);
   document.getElementById('limpar-filtros').addEventListener('click', () => {
     ids.forEach(id => { document.getElementById(id).value = ''; });
     renderLeads();
@@ -246,9 +272,10 @@ function renderLeads() {
   const lista = filtrarLeads();
   atualizarBadgeDeFiltros();
   if (!lista.length) {
+    document.getElementById('paginacao-leads').hidden = true;
     return renderEmpty(tbody, 7, 'Nenhum prospect', LEADS.length ? 'Nada encontrado com esses filtros.' : 'Use Nova captura para buscar fornecedores no Google Maps ou em um site.');
   }
-  tbody.innerHTML = lista.slice(0, 1000).map(l => {
+  tbody.innerHTML = paginar(lista, 'leads', renderLeads).map(l => {
     const contato = [
       l.telefone ? `<span>${escapeHtml(telefoneBonito(l.telefone))}${l.whatsapp ? ' <span class="engine-tag">WhatsApp</span>' : ''}</span>` : '',
       l.email ? `<span class="cell-sub">${escapeHtml(l.email)}</span>` : '',
@@ -274,7 +301,7 @@ function renderLeads() {
           <a class="btn-icone-linha" href="${escapeHtml(l.site || l.origem_url)}" target="_blank" rel="noopener" title="${l.site ? 'Abrir site' : 'Abrir origem'}" aria-label="Abrir">${ICONE.abrir}</a>
         </div></td>
       </tr>`;
-  }).join('') + (lista.length > 1000 ? `<tr class="no-hover"><td colspan="7" class="cell-muted">Mostrando 1.000 de ${formatNumber(lista.length)}. Use os filtros ou exporte o CSV.</td></tr>` : '');
+  }).join('');
 
   tbody.querySelectorAll('[data-lead]').forEach(tr => {
     const lead = LEADS.find(x => x.id === tr.dataset.lead);
@@ -390,8 +417,11 @@ function renderBuscas() {
   ].join('');
 
   const tbody = document.getElementById('tbody-buscas');
-  if (!BUSCAS.length) return renderEmpty(tbody, 5, 'Nenhuma captura ainda', 'Use Nova captura para começar.');
-  tbody.innerHTML = BUSCAS.map(b => {
+  if (!BUSCAS.length) {
+    document.getElementById('paginacao-buscas').hidden = true;
+    return renderEmpty(tbody, 5, 'Nenhuma captura ainda', 'Use Nova captura para começar.');
+  }
+  tbody.innerHTML = paginar(BUSCAS, 'buscas', renderBuscas).map(b => {
     const [rotulo, classe] = STATUS_BUSCA[b.status] || [b.status, ''];
     const { titulo, sub } = descricaoDaBusca(b);
     return `
@@ -476,12 +506,14 @@ function abrirNovaCaptura() {
 
         <div class="field-row">
           <label class="field">
-            <span class="field-label">Cidade</span>
-            <input class="field-input" name="cidade" maxlength="80">
-          </label>
-          <label class="field">
             <span class="field-label">Estado</span>
             <select class="field-select" name="estado"><option value="">UF</option>${UFS_ENGINE.map(u => `<option>${u}</option>`).join('')}</select>
+          </label>
+          <label class="field">
+            <span class="field-label">Cidade</span>
+            <input class="field-input" name="cidade" list="engine-cidades" maxlength="80" autocomplete="off">
+            <datalist id="engine-cidades"></datalist>
+            <span class="field-hint" data-dica-cidade>Escolha o estado para buscar a cidade.</span>
           </label>
         </div>
 
@@ -527,6 +559,33 @@ function abrirNovaCaptura() {
     document.getElementById('btn-iniciar').disabled = passa || !limite;
   };
   form.limite.addEventListener('input', mostrarCusto);
+
+  /* Cidade pela lista do IBGE do estado escolhido: digitar "sao paulo"
+     vira "São Paulo", e cidade que não existe no estado não passa. */
+  let CIDADES = [];
+  const semAcento = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const dica = form.querySelector('[data-dica-cidade]');
+  const acharCidade = v => CIDADES.find(c => semAcento(c) === semAcento(v));
+  form.estado.addEventListener('change', async () => {
+    CIDADES = [];
+    document.getElementById('engine-cidades').innerHTML = '';
+    if (!form.estado.value) { dica.textContent = 'Escolha o estado para buscar a cidade.'; return; }
+    dica.textContent = 'Carregando cidades...';
+    try {
+      const r = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${form.estado.value}/municipios?orderBy=nome`);
+      CIDADES = (await r.json()).map(m => m.nome);
+      document.getElementById('engine-cidades').innerHTML = CIDADES.map(c => `<option value="${escapeHtml(c)}">`).join('');
+      dica.textContent = `${formatNumber(CIDADES.length)} cidades em ${form.estado.value}.`;
+      const achada = acharCidade(form.cidade.value);
+      if (achada) form.cidade.value = achada;
+    } catch (e) {
+      dica.textContent = 'Não foi possível carregar as cidades; confira a grafia.';
+    }
+  });
+  form.cidade.addEventListener('change', () => {
+    const achada = acharCidade(form.cidade.value);
+    if (achada) form.cidade.value = achada;
+  });
   form.querySelectorAll('[data-fonte]').forEach(b => b.addEventListener('click', () => { fonte = b.dataset.fonte; mostrarCampos(); mostrarCusto(); }));
   mostrarCampos();
   mostrarCusto();
@@ -556,6 +615,12 @@ function abrirNovaCaptura() {
     };
     if (fonte === 'google_maps' && !dados.categoria) return toast('Informe a categoria');
     if (fonte === 'google_maps' && !dados.cidade) return toast('Informe a cidade');
+    if (fonte === 'google_maps' && !dados.estado) return toast('Escolha o estado');
+    if (dados.cidade && CIDADES.length) {
+      const achada = acharCidade(dados.cidade);
+      if (!achada) return toast(`Não achamos "${dados.cidade}" em ${dados.estado}. Escolha uma cidade da lista.`);
+      dados.cidade = form.cidade.value = achada;
+    }
     if (fonte === 'site' && !dados.site_url) return toast('Informe o endereço do site');
 
     const botao = document.getElementById('btn-iniciar');

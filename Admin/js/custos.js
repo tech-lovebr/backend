@@ -7,10 +7,10 @@
 
 
 const CATEGORIAS_CUSTO = [
-  'Infraestrutura', 'Servidor', 'Banco de dados', 'E-mail', 'Ferramentas e APIs',
+  'Infraestrutura', 'Servidor', 'Banco de dados', 'E-mail', 'Prospecção', 'Ferramentas e APIs',
   'Domínios', 'Marketing', 'Mídia', 'Software e assinaturas', 'Segurança', 'Outros'
 ];
-const EMPRESAS = ['Vercel', 'Supabase', 'Amazon', 'AWS', 'GoDaddy', 'Registro.br', 'Claude Code', 'Gemini', 'Google', 'Microsoft'];
+const EMPRESAS = ['Vercel', 'Supabase', 'Amazon', 'AWS', 'Apify', 'GoDaddy', 'Registro.br', 'Claude Code', 'Gemini', 'Google', 'Microsoft'];
 const MOEDAS = { BRL: 'Real (BRL)', USD: 'Dólar (USD)', EUR: 'Euro (EUR)' };
 const SIMBOLO = { BRL: 'R$', USD: 'US$', EUR: '€' };
 const CORES = ['#183b54', '#2a78d6', '#1baf7a', '#eda100', '#eb6834', '#e87ba4', '#7c5cd6', '#71717A'];
@@ -209,8 +209,8 @@ function valorManualNoMes(c, mes) {
    vier vazio a linha fica muda na tabela ("Custo sem nome", pastilha de tipo
    em branco). Como a fonte já identifica o serviço, dá para preencher aqui
    em vez de mostrar um custo anônimo. */
-const NOME_DA_FONTE = { vercel: 'Vercel', supabase: 'Supabase', aws: 'Amazon', asaas: 'Asaas' };
-const CATEGORIA_DA_FONTE = { vercel: 'Servidor', supabase: 'Banco de dados', aws: 'E-mail', asaas: 'Pagamentos' };
+const NOME_DA_FONTE = { vercel: 'Vercel', supabase: 'Supabase', aws: 'Amazon', asaas: 'Asaas', apify: 'Apify' };
+const CATEGORIA_DA_FONTE = { vercel: 'Servidor', supabase: 'Banco de dados', aws: 'E-mail', asaas: 'Pagamentos', apify: 'Prospecção' };
 
 /* Fonte mesmo quando a API não manda: cada integração tem campos que só ela
    usa (Vercel: ciclo e serviços por dia; Supabase: plano; AWS: lista de

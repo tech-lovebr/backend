@@ -27,13 +27,13 @@
   <link rel="preconnect" href="https://love.com.br" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/admin.css?v=189">
+  <link rel="stylesheet" href="css/admin.css?v=190">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/mock.js"></script>
   <script src="js/carregamento.js?v=3"></script>
   <script src="js/supabase-init.js"></script>
   <script src="js/utils.js?v=17"></script>
-  <script src="js/shell.js?v=102"></script>
+  <script src="js/shell.js?v=103"></script>
 </head>
 <body data-page="engine" data-title="Prospect Engine">
 
@@ -103,6 +103,7 @@
                 <tbody id="tbody-leads"></tbody>
               </table>
             </div>
+            <nav class="paginacao" id="paginacao-leads" hidden></nav>
           </section>
         </div>
 
@@ -111,10 +112,11 @@
           <section class="card table-card">
             <div class="table-wrap">
               <table class="data linhas-estaticas">
-                <thead><tr><th>Captura</th><th>Data</th><th>Status</th><th class="col-numero">Prospects novos</th><th class="col-numero">Custo</th></tr></thead>
+                <thead><tr><th>Captura</th><th class="engine-col-data">Data</th><th class="engine-col-status">Status</th><th class="col-numero engine-col-num">Prospects</th><th class="col-numero engine-col-num">Custo</th></tr></thead>
                 <tbody id="tbody-buscas"></tbody>
               </table>
             </div>
+            <nav class="paginacao" id="paginacao-buscas" hidden></nav>
           </section>
         </div>
 
@@ -123,6 +125,6 @@
     </div>
   </div>
 
-  <script src="js/engine.js?v=3"></script>
+  <script src="js/engine.js?v=4"></script>
 </body>
 </html>

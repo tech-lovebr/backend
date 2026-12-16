@@ -101,6 +101,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Quem já criou a conta no Hub vira Convertido antes de montar a lista.
   try { await supabaseClient.rpc('engine_conciliar_leads'); } catch (e) { /* sem a migration 137 ainda */ }
   await Promise.all([carregarLeads(), carregarBuscas(), carregarTextoWhatsApp(), carregarConfig()]);
+  corrigirCidades(); // em segundo plano: não segura a lista
   if (BUSCAS.some(emAndamento)) agendarAtualizacao();
 });
 
@@ -137,9 +138,42 @@ async function carregarLeads() {
     if (r.data.length < 1000) break;
   }
   LEADS = todos.filter(l => temContato(l) && l.status !== 'descartado');
+
   preencherFiltros();
   renderKpis();
   renderLeads();
+}
+
+/* Capturas antigas gravaram a cidade como digitada ("sao paulo"). Confere
+   com a lista do IBGE de cada estado e grava a grafia oficial ("São Paulo")
+   nos prospects e nas capturas. Só mexe no que tem cidade igual sem acento. */
+async function corrigirCidades() {
+  const semAcento = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const pares = new Map();
+  [...LEADS, ...BUSCAS].forEach(x => { if (x.cidade && x.estado) pares.set(`${x.estado}|${x.cidade}`, x); });
+  const ufs = [...new Set([...pares.values()].map(x => x.estado))];
+  let mudou = false;
+  for (const uf of ufs) {
+    let nomes;
+    try {
+      nomes = (await (await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios`)).json()).map(m => m.nome);
+    } catch (e) { continue; }
+    const oficial = new Map(nomes.map(n => [semAcento(n), n]));
+    for (const [chave, x] of pares) {
+      if (x.estado !== uf) continue;
+      const certo = oficial.get(semAcento(x.cidade));
+      if (!certo || certo === x.cidade) continue;
+      const errado = x.cidade;
+      const [a, b] = await Promise.all([
+        supabaseClient.from('supplier_leads').update({ cidade: certo }).eq('estado', uf).eq('cidade', errado),
+        supabaseClient.from('scraping_jobs').update({ cidade: certo }).eq('estado', uf).eq('cidade', errado)
+      ]);
+      if (a.error || b.error) continue;
+      [...LEADS, ...BUSCAS].forEach(y => { if (y.estado === uf && y.cidade === errado) y.cidade = certo; });
+      mudou = true;
+    }
+  }
+  if (mudou) { preencherFiltros(); renderLeads(); renderBuscas(); }
 }
 
 async function carregarBuscas() {

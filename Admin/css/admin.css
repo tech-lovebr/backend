@@ -4969,3 +4969,8 @@ th.col-er, td.col-er { width: 1%; white-space: nowrap; text-align: center; }
 .engine-status.is-respondeu { background: var(--warning-bg, #FEF6D8); color: var(--warning, #A16207); }
 table.data tbody tr.no-hover.engine-conta-criada td,
 table.data tbody tr.no-hover.engine-conta-criada:hover td { background: #EEF8F1; }
+
+/* Prospects: cidade e fonte numa linha só; nome longo abreviado com reticências. */
+.engine-col-linha { white-space: nowrap; }
+.engine-col-nome { max-width: 260px; }
+.engine-nome { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

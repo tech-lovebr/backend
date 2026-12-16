@@ -235,7 +235,9 @@ function preencherFiltros() {
   opcoes('filtro-cidade', LEADS.map(l => cidadeUf(l)), 'Todas as cidades');
 }
 
-const cidadeUf = l => [l.cidade, l.estado].filter(Boolean).join(' / ');
+/* Cidade com iniciais maiúsculas (capturas antigas gravaram "sao paulo"). */
+const comIniciais = v => String(v || '').toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Da|Do|Das|Dos|E)\b/g, p => p.toLowerCase());
+const cidadeUf = l => [comIniciais(l.cidade), l.estado].filter(Boolean).join(' / ');
 
 function filtrarLeads() {
   const v = id => document.getElementById(id).value;
@@ -288,10 +290,10 @@ function renderLeads() {
     ].filter(Boolean).join('') || '<span class="cell-muted">—</span>';
     return `
       <tr class="no-hover ${l.status === 'convertido' ? 'engine-conta-criada' : ''}" data-lead="${l.id}">
-        <td class="cell-strong">${escapeHtml(l.nome)}${l.categoria ? `<span class="cell-sub">${escapeHtml(l.categoria)}</span>` : ''}</td>
+        <td class="cell-strong engine-col-nome" title="${escapeHtml(l.nome)}"><span class="engine-nome">${escapeHtml(l.nome)}</span>${l.categoria ? `<span class="cell-sub">${escapeHtml(l.categoria)}</span>` : ''}</td>
         <td>${contato}</td>
-        <td>${cidadeUf(l) ? escapeHtml(cidadeUf(l)) : '<span class="cell-muted">—</span>'}</td>
-        <td>${escapeHtml(FONTES_ENGINE[l.fonte] || l.fonte)}</td>
+        <td class="engine-col-linha">${cidadeUf(l) ? escapeHtml(cidadeUf(l)) : '<span class="cell-muted">—</span>'}</td>
+        <td class="engine-col-linha">${escapeHtml(FONTES_ENGINE[l.fonte] || l.fonte)}</td>
         <td>
           ${l.status === 'convertido'
             ? badge(STATUS_LEAD.convertido[0], STATUS_LEAD.convertido[1])
@@ -301,8 +303,6 @@ function renderLeads() {
         </td>
         <td class="col-acoes"><div class="engine-acoes">
           ${l.telefone ? `<button type="button" class="btn-icone-linha" data-whatsapp title="Abrir WhatsApp com a mensagem de convite" aria-label="WhatsApp">${ICONE.whatsapp}</button>` : ''}
-          ${l.email ? `<button type="button" class="btn-icone-linha" data-email title="Enviar e-mail de convite" aria-label="Enviar e-mail">${ICONE.email}</button>` : ''}
-          ${l.email ? `<button type="button" class="btn-icone-linha" data-copiar title="Copiar e-mail" aria-label="Copiar e-mail">${ICONE.copiar}</button>` : ''}
           <a class="btn-icone-linha" href="${escapeHtml(l.site || l.origem_url)}" target="_blank" rel="noopener" title="${l.site ? 'Abrir site' : 'Abrir origem'}" aria-label="Abrir">${ICONE.abrir}</a>
         </div></td>
       </tr>`;

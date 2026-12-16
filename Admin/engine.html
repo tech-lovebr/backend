@@ -27,13 +27,13 @@
   <link rel="preconnect" href="https://love.com.br" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/admin.css?v=191">
+  <link rel="stylesheet" href="css/admin.css?v=192">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="js/mock.js"></script>
   <script src="js/carregamento.js?v=3"></script>
   <script src="js/supabase-init.js"></script>
   <script src="js/utils.js?v=17"></script>
-  <script src="js/shell.js?v=104"></script>
+  <script src="js/shell.js?v=105"></script>
 </head>
 <body data-page="engine" data-title="Prospect Engine">
 
@@ -99,7 +99,7 @@
           <section class="card table-card">
             <div class="table-wrap">
               <table class="data linhas-estaticas">
-                <thead><tr><th>Prospect</th><th>Contato</th><th>Cidade</th><th>Fonte</th><th>Status</th><th class="col-acoes">Ações</th></tr></thead>
+                <thead><tr><th class="engine-col-nome">Prospect</th><th>Contato</th><th class="engine-col-linha">Cidade</th><th class="engine-col-linha">Fonte</th><th>Status</th><th class="col-acoes" aria-label="Ações"></th></tr></thead>
                 <tbody id="tbody-leads"></tbody>
               </table>
             </div>
@@ -125,6 +125,6 @@
     </div>
   </div>
 
-  <script src="js/engine.js?v=5"></script>
+  <script src="js/engine.js?v=6"></script>
 </body>
 </html>

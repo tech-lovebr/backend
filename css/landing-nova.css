@@ -691,3 +691,5 @@
    espaçamento .4px). Neue Montreal é paga; Hanken Grotesk é a gratuita mais próxima.
    Vale para Convite digital/Presentes, Entrar, Criar evento grátis e Para anfitriões/Para fornecedores. */
 #view-public-site#view-public-site :is(.lv-nav-links a, .lv-r .lv-ent, .lv-r .lv-btn, .lv-seg a, .lv-menu-ent, .lv-menu-criar){font-family:"Hanken Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif !important;font-weight:500 !important;letter-spacing:.4px !important}
+/* Barra do topo ("Crie o convite digital do seu evento · Começar agora") com a mesma fonte do header. */
+#view-public-site#view-public-site .lv-bar, #view-public-site#view-public-site .lv-bar *{font-family:"Hanken Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif !important;letter-spacing:.4px !important}

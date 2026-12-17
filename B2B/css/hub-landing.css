@@ -399,3 +399,17 @@ footer{padding-block:64px 36px}
   .hero .ctas { gap: 14px; }
   .hero .ctas > .btn { height: 60px; min-width: 280px; padding: 0 34px; font-size: 17px; justify-content: center; }
 }
+
+/* Header com a mesma fonte da landing da Love (pegada do header da Upwork:
+   Neue Montreal 14px/500/.4px; usamos a gratuita mais próxima, Hanken Grotesk).
+   Só os itens do header, o seletor de perfil e os botões do menu do celular. */
+.nav .nav-esq ul a,
+.nav .r .ent,
+.nav .r .btn,
+.seg a,
+.menu-cel .menu-cel-ent,
+.menu-cel .menu-cel-criar {
+  font-family: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  font-weight: 500 !important;
+  letter-spacing: .4px !important;
+}

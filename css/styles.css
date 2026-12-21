@@ -18384,3 +18384,40 @@ html body #indicar-raiz .ind-carregando:not(#love-h-a) { color: #A1A1AA; font-si
 
 /* Indicar um amigo: o segundo parágrafo (comissão) 10px abaixo do primeiro. */
 html body #indicar-raiz .ind-texto-2:not(#love-h-a) { margin-top: 10px; }
+
+/* Link de Indicação — celular igual ao Criar presente: página inteira com fundo
+   cinza clarinho, cabeçalho branco com a seta de voltar à esquerda e as caixas
+   brancas; sem o submenu (Meus presentes / Meus recados). Desktop não muda. */
+html body #tab-indicar .ind-voltar:not(#love-h-a) { display: none; }
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  html body:has(#tab-indicar.active) #submenu-celular:not(#love-h-a) { display: none !important; }
+  html body:has(#tab-indicar.active):not(#love-h-a) { overflow: hidden !important; }
+  html body #tab-indicar.dashboard-tab-content.active:not(#love-h-a):not(#love-h-b):not(#love-h-c) {
+    position: fixed; inset: 0; z-index: 60; display: flex !important; flex-direction: column; margin: 0 !important; padding: 0 !important; width: 100% !important;
+    background: #F4F6F7 !important; overflow-y: auto; overscroll-behavior: contain; animation: none !important; transform: none !important;
+  }
+  html body #tab-indicar > .builder-toolbar:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d) {
+    position: sticky; top: 0; z-index: 2; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 8px;
+    margin: 0 !important; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 8px !important; height: auto !important; min-height: 0 !important; box-sizing: border-box; background: #FFFFFF !important; border: 0 !important;
+  }
+  html body #tab-indicar .ind-voltar:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d):not(#love-h-e) {
+    flex: 0 0 44px !important; min-width: 0 !important; max-width: 44px !important; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; margin: 0 0 0 -6px; padding: 0; border: 0; background: transparent; color: #18181B; cursor: pointer;
+  }
+  html body #tab-indicar .ind-voltar svg:not(#love-h-a) { width: 20px; height: 20px; }
+  html body #tab-indicar > .builder-toolbar > h2.floorplan-page-name:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d) {
+    margin: 0 !important; padding: 0 !important; font-size: 20px !important; font-weight: 500 !important; line-height: 26px !important; letter-spacing: -0.4px !important; color: #18181B !important; text-align: left !important;
+  }
+  html body #tab-indicar > div:has(> #indicar-raiz):not(#love-h-a):not(#love-h-b):not(#love-h-c) { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; }
+  html body #indicar-raiz:not(#love-h-a):not(#love-h-b) { gap: 16px; }
+  html body #indicar-raiz :is(.ind-convite, .ind-metrica, .ind-lista).dash-card:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d) {
+    width: auto !important; margin: 0 !important; background: #FFFFFF !important; border: 0 !important; border-radius: 10px !important; box-shadow: none !important;
+  }
+  html body #indicar-raiz .ind-convite.dash-card:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d) { padding: 16px !important; }
+  html body #indicar-raiz .ind-metrica.dash-card:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d) { padding: 14px 16px !important; }
+  html body #indicar-raiz .ind-lista-titulo:not(#love-h-a) { margin: 8px 0 -4px; }
+  html body #indicar-raiz .ind-linha input.field-input:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d):not(#love-h-e):not(#love-h-f) { background: #FFFFFF !important; border: 1px solid #E4E4E7 !important; }
+  html body #indicar-raiz .ind-linha input.field-input:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d):not(#love-h-e):not(#love-h-f):focus { border-color: rgba(24, 29, 36, 0.22) !important; }
+}
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  html body #tab-indicar.dashboard-tab-content.active > *:not(#love-h-a) { flex-shrink: 0; }
+}

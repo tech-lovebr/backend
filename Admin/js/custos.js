@@ -6,10 +6,18 @@
    ========================================================================== */
 
 
-const CATEGORIAS_CUSTO = [
-  'Infraestrutura', 'Servidor', 'Banco de dados', 'E-mail', 'Prospecção', 'Ferramentas e APIs',
-  'Domínios', 'Marketing', 'Mídia', 'Software e assinaturas', 'Segurança', 'Outros'
-];
+/* Categorias de custo agrupadas como num plano de contas, para virar
+   contabilidade depois. Os nomes antigos (Marketing, Mídia, Servidor...)
+   continuam valendo para os custos já lançados. */
+const GRUPOS_DE_CATEGORIA = {
+  'Tecnologia': ['Infraestrutura', 'Servidor', 'Banco de dados', 'E-mail', 'Ferramentas e APIs', 'Software e assinaturas', 'Domínios', 'Segurança', 'Equipamentos e hardware'],
+  'Marketing e vendas': ['Marketing', 'Divulgação e anúncios', 'Mídia', 'Prospecção', 'Conteúdo e design', 'Eventos e patrocínios', 'Brindes e materiais', 'Comissões e afiliados'],
+  'Pessoas': ['Salários e pró-labore', 'Freelancers e prestadores', 'Benefícios', 'Treinamento e cursos'],
+  'Administrativo': ['Contabilidade', 'Jurídico', 'Aluguel e escritório', 'Material de escritório', 'Telefone e internet', 'Viagens e deslocamento', 'Alimentação'],
+  'Financeiro e impostos': ['Pagamentos', 'Tarifas bancárias', 'Impostos e tributos', 'Juros e multas', 'Seguros'],
+  'Outros': ['Outros']
+};
+const CATEGORIAS_CUSTO = Object.values(GRUPOS_DE_CATEGORIA).flat();
 const EMPRESAS = ['Vercel', 'Supabase', 'Amazon', 'AWS', 'Apify', 'GoDaddy', 'Registro.br', 'Claude Code', 'Gemini', 'Google', 'Microsoft'];
 const MOEDAS = { BRL: 'Real (BRL)', USD: 'Dólar (USD)', EUR: 'Euro (EUR)' };
 const SIMBOLO = { BRL: 'R$', USD: 'US$', EUR: '€' };
@@ -780,7 +788,6 @@ const lerValor = texto => Number(String(texto || '').replace(/\./g, '').replace(
    lança de novo (ver detalheGenerico). */
 function abrirFormulario() {
   const hoje = new Date().toISOString().slice(0, 10);
-  const categorias = CATEGORIAS_CUSTO;
 
   Drawer.open({
     title: 'Adicionar custo',
@@ -800,12 +807,8 @@ function abrirFormulario() {
           <input class="field-input" name="empresa_outra" type="text" value="">
         </label>
         <label class="field">
-          <span class="field-label">Nome</span>
-          <input class="field-input" name="nome" type="text" required value="">
-        </label>
-        <label class="field">
           <span class="field-label">Descrição do custo</span>
-          <textarea class="field-textarea" name="descricao" rows="3"></textarea>
+          <input class="field-input" name="descricao" type="text" maxlength="200" required value="">
         </label>
         <div class="field-row">
           <label class="field">
@@ -825,7 +828,8 @@ function abrirFormulario() {
         <label class="field">
           <span class="field-label">Categoria</span>
           <select class="field-select" name="categoria">
-            ${categorias.map(c => `<option>${escapeHtml(c)}</option>`).join('')}
+            <option value="" selected disabled>Selecione</option>
+            ${Object.entries(GRUPOS_DE_CATEGORIA).map(([grupo, itens]) => `<optgroup label="${escapeHtml(grupo)}">${itens.map(c => `<option>${escapeHtml(c)}</option>`).join('')}</optgroup>`).join('')}
           </select>
         </label>
         <div class="field-row">
@@ -880,13 +884,16 @@ function abrirFormulario() {
     const d = Object.fromEntries(new FormData(form).entries());
     const empresa = d.empresa_lista === '__outro' ? (d.empresa_outra || '').trim() : (d.empresa_lista || '');
     if (!empresa) return toast(d.empresa_lista === '__outro' ? 'Escreva o nome da empresa' : 'Selecione a empresa');
-    if (!d.nome.trim()) return toast('Informe o nome do custo');
+    const descricao = (d.descricao || '').trim();
+    if (!descricao) return toast('Descreva o custo');
     if (!String(d.valor || '').trim()) return toast('Informe o valor');
+    if (!d.categoria) return toast('Escolha a categoria');
 
     const payload = {
       empresa,
-      nome: d.nome.trim(),
-      descricao: (d.descricao || '').trim() || null,
+      // A descrição é o que aparece na lista (nome) e fica guardada inteira.
+      nome: descricao.slice(0, 120),
+      descricao,
       valor: lerValor(d.valor),
       moeda: d.moeda,
       categoria: d.categoria,

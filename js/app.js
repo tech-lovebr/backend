@@ -684,7 +684,13 @@ document.addEventListener('DOMContentLoaded', () => {
       .find(b => b.parentElement && /** @type {HTMLElement} */ (b.parentElement).offsetParent !== null));
     const abaAtiva = () => (barra.querySelector('.is-ativo') || {}).textContent || '';
     const noCelular = window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px)');
+    // Páginas sem abas no celular (as da conta, Home, criar evento...). O CSS
+    // já esconde com :has(), mas navegador sem :has() (iPhone antigo) mostrava
+    // as abas da última seção aberta (ex.: Aparência / Informações).
+    const PAGINAS_SEM_ABAS = '#tab-overview, #tab-create-event-page, #tab-legal-doc, #tab-notifications, #tab-faq, #tab-account-settings, #tab-info-event, #tab-indicar';
     const posicionar = (tentativas) => {
+      if (noCelular.matches && Array.from(area.querySelectorAll(PAGINAS_SEM_ABAS)).some(aba => aba.classList.contains('active'))) barra.style.setProperty('display', 'none', 'important');
+      else barra.style.removeProperty('display');
       // Desktop: a barra fica escondida no topo (sem mexer na ordem das telas).
       if (!noCelular.matches) { if (barra.parentElement !== area) area.insertBefore(barra, area.firstChild); return; }
       const aba = area.querySelector('.dashboard-tab-content.active');

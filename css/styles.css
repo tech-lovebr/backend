@@ -18387,13 +18387,15 @@ html body #indicar-raiz .ind-texto-2:not(#love-h-a) { margin-top: 10px; }
 
 /* Link de Indicação — celular igual ao Criar presente: página inteira com fundo
    cinza clarinho, cabeçalho branco com a seta de voltar à esquerda e as caixas
-   brancas; sem o submenu (Meus presentes / Meus recados). Desktop não muda. */
+   brancas; sem o submenu (Meus presentes / Meus recados). A barra de navegação
+   de baixo (.sidebar-icon-rail, z 50) continua por cima, como em Notificações.
+   Desktop não muda. */
 html body #tab-indicar .ind-voltar:not(#love-h-a) { display: none; }
 @media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   html body:has(#tab-indicar.active) #submenu-celular:not(#love-h-a) { display: none !important; }
   html body:has(#tab-indicar.active):not(#love-h-a) { overflow: hidden !important; }
   html body #tab-indicar.dashboard-tab-content.active:not(#love-h-a):not(#love-h-b):not(#love-h-c) {
-    position: fixed; inset: 0; z-index: 60; display: flex !important; flex-direction: column; margin: 0 !important; padding: 0 !important; width: 100% !important;
+    position: fixed; inset: 0; z-index: 40; display: flex !important; flex-direction: column; margin: 0 !important; padding: 0 !important; width: 100% !important;
     background: #F4F6F7 !important; overflow-y: auto; overscroll-behavior: contain; animation: none !important; transform: none !important;
   }
   html body #tab-indicar > .builder-toolbar:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d) {
@@ -18407,7 +18409,7 @@ html body #tab-indicar .ind-voltar:not(#love-h-a) { display: none; }
   html body #tab-indicar > .builder-toolbar > h2.floorplan-page-name:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d) {
     margin: 0 !important; padding: 0 !important; font-size: 20px !important; font-weight: 500 !important; line-height: 26px !important; letter-spacing: -0.4px !important; color: #18181B !important; text-align: left !important;
   }
-  html body #tab-indicar > div:has(> #indicar-raiz):not(#love-h-a):not(#love-h-b):not(#love-h-c) { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; }
+  html body #tab-indicar > div:has(> #indicar-raiz):not(#love-h-a):not(#love-h-b):not(#love-h-c) { padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; }
   html body #indicar-raiz:not(#love-h-a):not(#love-h-b) { gap: 16px; }
   html body #indicar-raiz :is(.ind-convite, .ind-metrica, .ind-lista).dash-card:not(#love-h-a):not(#love-h-b):not(#love-h-c):not(#love-h-d) {
     width: auto !important; margin: 0 !important; background: #FFFFFF !important; border: 0 !important; border-radius: 10px !important; box-shadow: none !important;

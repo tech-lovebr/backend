@@ -5024,3 +5024,6 @@ table.data tbody tr.no-hover.engine-conta-criada:hover td { background: #EEF8F1;
 .conversa-conta-nome:hover { text-decoration: underline; }
 .conversa-conta-info { font-size: 11px; color: #71717A; white-space: nowrap; }
 @media (max-width: 640px) { .conta-numeros { grid-template-columns: 1fr; } }
+.engine-categoria { font-weight: 400; color: #71717A; }
+.engine-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #71717A; text-decoration: none; }
+.engine-email:hover { color: #181D24; text-decoration: underline; }

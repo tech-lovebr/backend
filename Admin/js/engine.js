@@ -319,12 +319,11 @@ function renderLeads() {
       l.telefone && l.whatsapp
         ? `<a href="https://wa.me/${escapeHtml(String(l.telefone).replace(/\D/g, ''))}" target="_blank" rel="noopener" class="engine-whatsapp" data-whatsapp-link title="Abrir conversa no WhatsApp">${ICONE.whatsapp}${escapeHtml(telefoneBonito(l.telefone))}</a>`
         : l.telefone ? `<span>${escapeHtml(telefoneBonito(l.telefone))}</span>` : '',
-      l.email ? `<span class="cell-sub">${escapeHtml(l.email)}</span>` : '',
       l.instagram ? `<a class="cell-sub engine-instagram" href="https://instagram.com/${escapeHtml(String(l.instagram).replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, ''))}" target="_blank" rel="noopener">${escapeHtml(l.instagram)}</a>` : ''
     ].filter(Boolean).join('') || '<span class="cell-muted">—</span>';
     return `
       <tr class="no-hover ${l.status === 'convertido' ? 'engine-conta-criada' : ''}" data-lead="${l.id}">
-        <td class="cell-strong engine-col-nome" title="${escapeHtml(l.nome)}"><span class="engine-nome">${escapeHtml(l.nome)}</span>${l.categoria ? `<span class="cell-sub">${escapeHtml(l.categoria)}</span>` : ''}</td>
+        <td class="cell-strong engine-col-nome" title="${escapeHtml([l.nome, l.categoria && `(${l.categoria})`, l.email].filter(Boolean).join(' '))}"><span class="engine-nome">${escapeHtml(l.nome)}${l.categoria ? ` <span class="engine-categoria">(${escapeHtml(l.categoria)})</span>` : ''}</span>${l.email ? `<a class="cell-sub engine-email" href="mailto:${escapeHtml(l.email)}">${escapeHtml(l.email)}</a>` : ''}</td>
         <td>${contato}</td>
         <td class="engine-col-linha">${cidadeUf(l) ? escapeHtml(cidadeUf(l)) : '<span class="cell-muted">—</span>'}</td>
         <td class="engine-col-linha">${escapeHtml(FONTES_ENGINE[l.fonte] || l.fonte)}</td>

@@ -473,6 +473,7 @@ const ContaDrawer = (() => {
       : null;
     if (fornecedor) ligarBonificacao(c, fornecedor);
     if (c.origem === 'anfitriao') carregarEmailsDaConta(c);
+    if (c.origem === 'anfitriao' || c.origem === 'b2b') carregarConversasDaConta(c);
 
     document.querySelectorAll('[data-produto]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -580,8 +581,8 @@ const ContaDrawer = (() => {
    * preenche em configurações e, no caso do anfitrião, os eventos que criou.
    */
   function detalheDaConta(c) {
-    if (c.origem === 'b2b') return detalheFornecedor(c.id);
-    if (c.origem === 'anfitriao') return detalheAnfitriao(c.id) + fluxoDeEmails(c);
+    if (c.origem === 'b2b') return detalheFornecedor(c.id) + (EDITANDO ? '' : conversasDaConta());
+    if (c.origem === 'anfitriao') return detalheAnfitriao(c.id) + conversasDaConta() + fluxoDeEmails(c);
     return '';
   }
 
@@ -1069,6 +1070,91 @@ const ContaDrawer = (() => {
         Eventos${eventos.length ? ` (${formatNumber(eventos.length)})` : ''}
       </p>
       ${listaEventos}`;
+  }
+
+  /* ------------------------------------------------ Conversas e solicitações
+     Quantas conversas a conta tem e com quem, sem abrir o conteúdo:
+     anfitrião → solicitações criadas, propostas recebidas e os fornecedores
+     com quem conversa; fornecedor → propostas enviadas e os anfitriões com
+     quem conversa. Lê conversations, messages (só a contagem),
+     pedidos_orcamento e propostas_pedido (o admin lê tudo pela RLS). */
+  function conversasDaConta() {
+    return `
+      <p class="drawer-section-title">Conversas e solicitações</p>
+      <div id="conversas-da-conta"><p class="cell-muted" style="font-size:.8125rem;margin:0">Carregando…</p></div>`;
+  }
+
+  async function carregarConversasDaConta(c) {
+    const host = () => document.getElementById('conversas-da-conta');
+    if (!host()) return;
+    const anfitriao = c.origem === 'anfitriao';
+    const coluna = anfitriao ? 'cliente_id' : 'fornecedor_id';
+    let conversas = [], pedidos = [], propostas = [], porConversa = new Map();
+    try {
+      const [rc, rp, rpr] = await Promise.all([
+        safeSelect('conversations', 'id, fornecedor_id, cliente_id, created_at, last_message_at', q => q.eq(coluna, c.id)),
+        anfitriao ? safeSelect('pedidos_orcamento', 'id, categoria, status, created_at', q => q.eq('cliente_id', c.id)) : { data: [] },
+        anfitriao ? { data: [] } : safeSelect('propostas_pedido', 'id, status, pedido_id, created_at', q => q.eq('fornecedor_id', c.id))
+      ]);
+      if (rc.error) throw rc.error;
+      conversas = rc.data || [];
+      pedidos = rp.data || [];
+      propostas = rpr.data || [];
+      if (anfitriao && pedidos.length) {
+        const r = await safeSelect('propostas_pedido', 'id, status, pedido_id, fornecedor_id', q => q.in('pedido_id', pedidos.map(p => p.id)));
+        propostas = r.data || [];
+      }
+      if (conversas.length) {
+        const r = await safeSelect('messages', 'conversation_id', q => q.in('conversation_id', conversas.map(x => x.id)).limit(10000));
+        (r.data || []).forEach(m => porConversa.set(m.conversation_id, (porConversa.get(m.conversation_id) || 0) + 1));
+      }
+    } catch (e) {
+      if (host()) host().innerHTML = '<p class="cell-muted" style="font-size:.8125rem;margin:0">Não foi possível ler as conversas.</p>';
+      return;
+    }
+    const alvo = host();
+    if (!alvo) return; // trocou de conta enquanto carregava
+
+    const plural = (n, um, varios) => `${formatNumber(n)} ${n === 1 ? um : varios}`;
+    const mensagens = [...porConversa.values()].reduce((t, n) => t + n, 0);
+    const numero = (rotulo, valor, sub) => `<div class="conta-numero"><span class="conta-numero-valor">${valor}</span><span class="conta-numero-rotulo">${rotulo}</span>${sub ? `<span class="conta-numero-sub">${sub}</span>` : ''}</div>`;
+    const numeros = anfitriao ? [
+      numero('Solicitações criadas', formatNumber(pedidos.length), pedidos.length ? plural(pedidos.filter(p => p.status === 'aberto').length, 'aberta', 'abertas') : ''),
+      numero('Propostas recebidas', formatNumber(propostas.length), propostas.length ? plural(propostas.filter(p => p.status === 'aceita').length, 'aceita', 'aceitas') : ''),
+      numero('Fornecedores em conversa', formatNumber(conversas.length), conversas.length ? plural(mensagens, 'mensagem', 'mensagens') : '')
+    ] : [
+      numero('Anfitriões em conversa', formatNumber(conversas.length), conversas.length ? plural(mensagens, 'mensagem', 'mensagens') : ''),
+      numero('Propostas enviadas', formatNumber(propostas.length), propostas.length ? plural(propostas.filter(p => p.status === 'aceita').length, 'aceita', 'aceitas') : ''),
+      numero('Solicitações respondidas', formatNumber(new Set(propostas.map(p => p.pedido_id)).size), '')
+    ];
+
+    const nomeDoOutro = x => {
+      if (anfitriao) {
+        const f = (DADOS.fornecedores || []).find(y => y.id === x.fornecedor_id);
+        return f ? (f.company_name || f.email || 'Fornecedor') : 'Fornecedor';
+      }
+      const cli = (DADOS.clientes || []).find(y => y.id === x.cliente_id);
+      return cli ? (cli.couple_name || cli.full_name || cli.email || 'Anfitrião') : 'Anfitrião';
+    };
+    const lista = conversas
+      .slice()
+      .sort((a, b) => new Date(b.last_message_at || 0) - new Date(a.last_message_at || 0))
+      .map(x => {
+        const outro = anfitriao ? x.fornecedor_id : x.cliente_id;
+        const n = porConversa.get(x.id) || 0;
+        return `
+          <div class="conversa-conta">
+            <button type="button" class="conversa-conta-nome" data-abrir-conta="${escapeHtml(outro)}" title="Abrir esta conta">${escapeHtml(nomeDoOutro(x))}</button>
+            <span class="conversa-conta-info">${plural(n, 'mensagem', 'mensagens')}${x.last_message_at ? ` · última em ${escapeHtml(formatDate(x.last_message_at))}` : ''}</span>
+          </div>`;
+      }).join('');
+
+    alvo.innerHTML = `
+      <div class="conta-numeros">${numeros.join('')}</div>
+      ${conversas.length
+        ? `<p class="conversa-conta-titulo">Com quem conversa</p><div class="conversas-conta">${lista}</div>`
+        : `<p class="cell-muted" style="font-size:.8125rem;margin:.625rem 0 0">${anfitriao ? 'Ainda não conversou com nenhum fornecedor.' : 'Ainda não conversou com nenhum anfitrião.'}</p>`}`;
+    alvo.querySelectorAll('[data-abrir-conta]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.abrirConta)));
   }
 
   /* ------------------------------------------------ Fluxo de e-mails

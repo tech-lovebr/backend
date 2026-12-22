@@ -5010,3 +5010,17 @@ table.data tbody tr.no-hover.engine-conta-criada:hover td { background: #EEF8F1;
 .interruptor input:checked + .interruptor-trilho { background: #181D24; }
 .interruptor input:checked + .interruptor-trilho::after { transform: translateX(16px); }
 .interruptor input:disabled + .interruptor-trilho { opacity: .5; }
+
+/* Painel da conta: conversas e solicitações (quantas e com quem, sem o conteúdo). */
+.conta-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.conta-numero { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius-control); background: rgba(24,59,84,.06); }
+.conta-numero-valor { font-size: 1.25rem; font-weight: 600; color: #18181B; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.conta-numero-rotulo { font-size: .75rem; color: #52525B; }
+.conta-numero-sub { font-size: 11px; color: #A1A1AA; }
+.conversa-conta-titulo { margin: 1rem 0 .25rem; font-size: 11px; font-weight: 500; color: #A1A1AA; }
+.conversa-conta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: .5rem 0; border-bottom: 1px solid var(--divisor-suave, rgba(0,0,0,.04)); font-size: .8125rem; }
+.conversa-conta:last-child { border-bottom: 0; }
+.conversa-conta-nome { border: 0; background: none; padding: 0; font: inherit; font-weight: 500; color: #18181B; cursor: pointer; text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conversa-conta-nome:hover { text-decoration: underline; }
+.conversa-conta-info { font-size: 11px; color: #71717A; white-space: nowrap; }
+@media (max-width: 640px) { .conta-numeros { grid-template-columns: 1fr; } }
